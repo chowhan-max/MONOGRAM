@@ -1,0 +1,1100 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Liquid Glass Social Media Buttons</title>
+  <!-- Tailwind CSS for responsive layout & spacing -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #090611;
+      overflow-x: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Fullscreen WebGL canvas rendering the backdrop + real-time 3D refractive liquid glass lenses */
+    #gl-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Foreground UI container synced pixel-for-pixel with the WebGL lenses */
+    .ui-layer {
+      position: relative;
+      z-index: 10;
+      min-height: 100vh;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 18px 40px;
+    }
+
+    /* Pure transparent interactive button shell (the 3D liquid glass body is rendered live by WebGL beneath it) */
+    .glass-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      background: transparent;
+      border: none;
+      outline: none;
+      cursor: pointer;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), color 0.25s ease;
+      will-change: transform;
+    }
+
+    .glass-btn:active {
+      transform: scale(0.955);
+    }
+
+    /* Subtle text readability glow depending on light/dark scene */
+    .theme-dark .glass-btn {
+      color: rgba(255, 255, 255, 0.96);
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.35);
+    }
+
+    .theme-light .glass-btn {
+      color: rgba(24, 24, 28, 0.92);
+      text-shadow: 0 1px 6px rgba(255, 255, 255, 0.55);
+    }
+
+    .theme-dark .section-label {
+      color: rgba(255, 255, 255, 0.55);
+    }
+
+    .theme-light .section-label {
+      color: rgba(24, 24, 28, 0.52);
+    }
+
+    /* Minimal theme switcher pill */
+    .theme-dock {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 9999px;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      transition: background 0.3s ease, border-color 0.3s ease;
+    }
+
+    .theme-dark .theme-dock {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .theme-light .theme-dock {
+      background: rgba(255, 255, 255, 0.55);
+      border: 1px solid rgba(0, 0, 0, 0.08);
+    }
+
+    .theme-pill {
+      padding: 6px 14px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      transition: all 0.22s ease;
+    }
+
+    .theme-dark .theme-pill {
+      color: rgba(255, 255, 255, 0.65);
+    }
+
+    .theme-dark .theme-pill.active {
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+    }
+
+    .theme-light .theme-pill {
+      color: rgba(24, 24, 28, 0.58);
+    }
+
+    .theme-light .theme-pill.active {
+      background: rgba(255, 255, 255, 0.92);
+      color: #18181c;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Non-intrusive toast feedback */
+    #toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translate(-50%, -18px);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 50;
+      padding: 10px 18px;
+      border-radius: 9999px;
+      font-size: 13px;
+      font-weight: 600;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      transition: opacity 0.25s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      white-space: nowrap;
+    }
+
+    .theme-dark #toast {
+      background: rgba(20, 18, 30, 0.72);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .theme-light #toast {
+      background: rgba(255, 255, 255, 0.82);
+      color: #18181c;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.1);
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+  </style>
+</head>
+<body class="theme-dark antialiased">
+
+  <!-- Fullscreen WebGL Optical Liquid Glass Renderer -->
+  <canvas id="gl-canvas"></canvas>
+
+  <!-- Floating Toast Feedback -->
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Foreground Social Media Buttons Layout -->
+  <main class="ui-layer">
+    <div class="w-full max-w-md flex flex-col gap-8">
+
+      <!-- Top Backdrop Switcher -->
+      <div class="flex items-center justify-between gap-3">
+        <span class="section-label text-xs font-semibold uppercase tracking-widest">Liquid Glass Kit</span>
+        <div class="theme-dock" role="tablist" aria-label="Backdrop theme">
+          <button class="theme-pill active" data-theme="0" type="button">Silk</button>
+          <button class="theme-pill" data-theme="1" type="button">Light Ribs</button>
+          <button class="theme-pill" data-theme="2" type="button">Aurora</button>
+        </div>
+      </div>
+
+      <!-- SECTION 1: PROFILE HEADER BUTTONS -->
+      <section class="flex flex-col gap-3">
+        <span class="section-label text-[11px] font-semibold uppercase tracking-widest pl-1">Profile Actions</span>
+        <div class="flex items-center gap-3 w-full">
+          <!-- 1. Edit Profile -->
+          <button
+            class="glass-btn flex-1 h-[52px] px-5 rounded-full text-[15px]"
+            data-glass="true"
+            data-action="Edit Profile opened"
+            type="button"
+          >
+            <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M11 4H6a3 3 0 0 0-3 3v11a3 3 0 0 0 3 3h11a3 3 0 0 0 3-3v-5" />
+              <path d="M18.375 2.625a2.121 2.121 0 1 1 3 3L12.5 14.5l-4 1 1-4 8.875-8.875Z" />
+            </svg>
+            <span>Edit Profile</span>
+          </button>
+
+          <!-- 2. Message -->
+          <button
+            class="glass-btn flex-1 h-[52px] px-5 rounded-full text-[15px]"
+            data-glass="true"
+            data-action="New message composer"
+            type="button"
+          >
+            <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12c0 4.418-4.03 8-9 8a9.86 9.86 0 0 1-3.83-.76L3 20.5l1.39-3.72A7.54 7.54 0 0 1 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8Z" />
+              <circle cx="8.5" cy="12" r="0.95" fill="currentColor" stroke="none" />
+              <circle cx="12" cy="12" r="0.95" fill="currentColor" stroke="none" />
+              <circle cx="15.5" cy="12" r="0.95" fill="currentColor" stroke="none" />
+            </svg>
+            <span>Message</span>
+          </button>
+
+          <!-- 3. Share (Circle) -->
+          <button
+            class="glass-btn w-[52px] h-[52px] rounded-full shrink-0"
+            data-glass="true"
+            data-action="Profile link copied"
+            aria-label="Share profile"
+            type="button"
+          >
+            <svg class="w-[19px] h-[19px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3v11.5" />
+              <path d="M8.5 6.5 12 3l3.5 3.5" />
+              <path d="M5 12.5V18a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3v-5.5" />
+            </svg>
+          </button>
+
+          <!-- 4. More (Circle) -->
+          <button
+            class="glass-btn w-[52px] h-[52px] rounded-full shrink-0"
+            data-glass="true"
+            data-action="More options"
+            aria-label="More options"
+            type="button"
+          >
+            <svg class="w-[20px] h-[20px]" viewBox="0 0 24 24" fill="currentColor">
+              <circle cx="5.5" cy="12" r="1.85" />
+              <circle cx="12" cy="12" r="1.85" />
+              <circle cx="18.5" cy="12" r="1.85" />
+            </svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- SECTION 2: SOCIAL CONNECTION & STORY -->
+      <section class="flex flex-col gap-3">
+        <span class="section-label text-[11px] font-semibold uppercase tracking-widest pl-1">Social &amp; Connect</span>
+        <div class="grid grid-cols-2 gap-3 w-full">
+          <!-- 5. Follow / Following Toggle -->
+          <button
+            id="btn-follow"
+            class="glass-btn h-[54px] px-5 rounded-[20px] text-[15px]"
+            data-glass="true"
+            data-toggle="follow"
+            type="button"
+          >
+            <svg id="icon-follow" class="w-[19px] h-[19px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="9.5" cy="7.5" r="3.5" />
+              <path d="M3 19.5c0-3.314 2.91-6 6.5-6s6.5 2.686 6.5 6" />
+              <path d="M19 8v6" />
+              <path d="M16 11h6" />
+            </svg>
+            <span id="label-follow">Follow</span>
+          </button>
+
+          <!-- 6. Add Story -->
+          <button
+            class="glass-btn h-[54px] px-5 rounded-[20px] text-[15px]"
+            data-glass="true"
+            data-action="Create new story"
+            type="button"
+          >
+            <svg class="w-[19px] h-[19px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3a9 9 0 1 0 9 9" />
+              <path d="M15.8 3.8a9 9 0 0 1 4.4 4.4" stroke-dasharray="1.5 3" />
+              <path d="M12 8.5v7" />
+              <path d="M8.5 12h7" />
+            </svg>
+            <span>Add Story</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- SECTION 3: POST ENGAGEMENT ICONS -->
+      <section class="flex flex-col gap-3">
+        <span class="section-label text-[11px] font-semibold uppercase tracking-widest pl-1">Post Engagement</span>
+        <div class="flex items-center justify-between gap-3 w-full">
+          <!-- 7. Like -->
+          <button
+            id="btn-like"
+            class="glass-btn flex-1 h-[54px] rounded-full text-[14px]"
+            data-glass="true"
+            data-toggle="like"
+            aria-label="Like post"
+            type="button"
+          >
+            <svg id="icon-like" class="w-[20px] h-[20px] transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 20.4c-.3 0-.6-.1-.85-.3C6.8 16.55 3.5 13.6 3.5 9.45 3.5 6.55 5.75 4.3 8.55 4.3c1.55 0 2.95.75 3.45 1.95.5-1.2 1.9-1.95 3.45-1.95 2.8 0 5.05 2.25 5.05 5.15 0 4.15-3.3 7.1-7.65 10.65-.25.2-.55.3-.85.3Z" />
+            </svg>
+            <span id="count-like">2.4k</span>
+          </button>
+
+          <!-- 8. Comment -->
+          <button
+            class="glass-btn flex-1 h-[54px] rounded-full text-[14px]"
+            data-glass="true"
+            data-action="184 comments"
+            aria-label="Comment"
+            type="button"
+          >
+            <svg class="w-[19px] h-[19px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20.5 11.8c0 4.58-3.8 8.2-8.5 8.2-1.28 0-2.49-.27-3.58-.75L3.5 20.5l1.25-3.8A7.94 7.94 0 0 1 3.5 11.8c0-4.58 3.8-8.3 8.5-8.3s8.5 3.72 8.5 8.3Z" />
+            </svg>
+            <span>184</span>
+          </button>
+
+          <!-- 9. Repost -->
+          <button
+            id="btn-repost"
+            class="glass-btn w-[56px] h-[54px] rounded-full shrink-0"
+            data-glass="true"
+            data-toggle="repost"
+            aria-label="Repost"
+            type="button"
+          >
+            <svg id="icon-repost" class="w-[20px] h-[20px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m17 3 3.5 3.5L17 10" />
+              <path d="M4 11V9.5A3 3 0 0 1 7 6.5h13.5" />
+              <path d="m7 21-3.5-3.5L7 14" />
+              <path d="M20 13v1.5a3 3 0 0 1-3 3H3.5" />
+            </svg>
+          </button>
+
+          <!-- 10. Bookmark -->
+          <button
+            id="btn-save"
+            class="glass-btn w-[56px] h-[54px] rounded-full shrink-0"
+            data-glass="true"
+            data-toggle="save"
+            aria-label="Bookmark post"
+            type="button"
+          >
+            <svg id="icon-save" class="w-[19px] h-[19px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6.5 4.5A2.5 2.5 0 0 1 9 2h6a2.5 2.5 0 0 1 2.5 2.5v16.3a.7.7 0 0 1-1.12.56L12 18l-4.38 3.36a.7.7 0 0 1-1.12-.56V4.5Z" />
+            </svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- SECTION 4: WIDE ACTION & CREATOR TOOLS -->
+      <section class="flex flex-col gap-3">
+        <span class="section-label text-[11px] font-semibold uppercase tracking-widest pl-1">Quick Actions</span>
+        <div class="flex items-center gap-3 w-full">
+          <!-- 11. Send Direct Message -->
+          <button
+            class="glass-btn flex-1 h-[56px] px-6 rounded-[24px] text-[15px]"
+            data-glass="true"
+            data-action="Direct message sent"
+            type="button"
+          >
+            <svg class="w-[19px] h-[19px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21.2 3.4a.8.8 0 0 0-.92-.16L3.4 10.6a.8.8 0 0 0 .06 1.48l6.34 2.12 2.12 6.34a.8.8 0 0 0 1.48.06l7.36-16.88a.8.8 0 0 0-.16-.92Z" />
+              <path d="M9.8 14.2 15.5 8.5" />
+            </svg>
+            <span>Send Direct Message</span>
+          </button>
+
+          <!-- 12. Insights -->
+          <button
+            class="glass-btn h-[56px] px-5 rounded-[24px] text-[15px] shrink-0"
+            data-glass="true"
+            data-action="Creator insights"
+            type="button"
+          >
+            <svg class="w-[19px] h-[19px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="4.5" />
+              <path d="M8 16v-3.5" />
+              <path d="M12 16V8.5" />
+              <path d="M16 16v-5.5" />
+            </svg>
+            <span>Insights</span>
+          </button>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- WEBGL VERTEX SHADER                                                   -->
+  <!-- ===================================================================== -->
+  <script id="vs-source" type="x-shader/x-vertex">
+    attribute vec2 a_pos;
+    void main() {
+      gl_Position = vec4(a_pos, 0.0, 1.0);
+    }
+  </script>
+
+  <!-- ===================================================================== -->
+  <!-- WEBGL FRAGMENT SHADER: TRUE 3D RAYTRACED CLEAR LIQUID GLASS BUTTONS   -->
+  <!-- ===================================================================== -->
+  <script id="fs-source" type="x-shader/x-fragment">
+    precision highp float;
+
+    uniform vec2 u_res;
+    uniform float u_dpr;
+    uniform float u_time;
+    uniform float u_theme;       // 0.0 = Silk Ribbon, 1.0 = Light Architectural Ribs, 2.0 = Aurora Mesh
+    uniform int u_count;
+    uniform vec4 u_rects[12];    // (centerX, centerY, halfW, halfH) in CSS px
+    uniform vec4 u_props[12];    // (cornerR, pressScale, activeGlow, tintHue)
+
+    // ---------------------------------------------------------------------
+    // ACES FILMIC TONE MAPPING & SUBTLE FILM DITHERING
+    // ---------------------------------------------------------------------
+    vec3 acesToneMap(vec3 x) {
+      const float a = 2.51;
+      const float b = 0.03;
+      const float c = 2.43;
+      const float d = 0.59;
+      const float e = 0.14;
+      return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
+    }
+
+    float hash12(vec2 p) {
+      vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+      p3 += dot(p3, p3.yzx + 33.33);
+      return fract((p3.x + p3.y) * p3.z);
+    }
+
+    // ---------------------------------------------------------------------
+    // HDR BACKDROPS MATCHING THE 3D DEPTH CARD DESIGN
+    // ---------------------------------------------------------------------
+    vec3 bgSilkRibbon(vec2 uv, float t) {
+      vec2 p = uv;
+
+      // Deep velvet-obsidian studio void with warm & plum ambient bounce
+      vec3 col = vec3(0.016, 0.009, 0.030);
+      col += 0.024 * vec3(0.45, 0.12, 0.55) * exp(-length(p - vec2(0.18, -0.08)) * 1.35);
+      col += 0.016 * vec3(0.60, 0.25, 0.18) * exp(-length(p - vec2(0.28, 0.35)) * 1.6);
+
+      // Primary sweeping sculptural metallic-silk arch
+      float wave = 0.022 * sin(t * 0.55 + p.x * 2.2);
+      float xShift = p.x + 0.12;
+      float curveY = 0.38 - 0.85 * xShift * xShift - 0.35 * xShift + wave;
+      float d1 = p.y - curveY;
+
+      float width1 = 0.245 + 0.075 * sin(p.x * 2.4 + 0.8);
+      float u1 = d1 / width1;
+
+      if (abs(u1) < 1.4) {
+        float tNorm = clamp(u1, -1.0, 1.0);
+        float zRibbon = sqrt(max(0.0, 1.0 - tNorm * tNorm));
+        float mask = smoothstep(1.22, 0.68, abs(u1));
+
+        vec3 deepPlum   = vec3(0.12, 0.015, 0.09);
+        vec3 vividRuby  = vec3(0.88, 0.12, 0.22);
+        vec3 amberGold  = vec3(1.05, 0.70, 0.32);
+        vec3 hotCream   = vec3(1.35, 1.24, 1.05);
+        vec3 orchidRim  = vec3(0.68, 0.20, 0.85);
+
+        float crest   = smoothstep(-0.32, 0.68, tNorm);
+        float hotBand = exp(-pow((tNorm - 0.57) * 5.6, 2.0));
+        float midGlow = exp(-pow((tNorm - 0.16) * 2.7, 2.0));
+        float backRim = exp(-pow((tNorm + 0.72) * 5.2, 2.0));
+
+        vec3 ribbonCol = mix(deepPlum, vividRuby, smoothstep(-0.62, 0.34, tNorm) * 0.88);
+        ribbonCol = mix(ribbonCol, amberGold, midGlow * 0.68 + crest * 0.44);
+        ribbonCol += hotCream * hotBand * 1.25;
+        ribbonCol += orchidRim * backRim * 0.82;
+
+        float sheen = 0.80 + 0.26 * sin(p.x * 3.1 + 0.6);
+        ribbonCol *= sheen;
+
+        col = mix(col, ribbonCol, mask * smoothstep(0.0, 0.28, zRibbon + 0.16));
+      }
+
+      // Secondary lower-left sweeping iridescent silk loop
+      float curve2Y = -0.34 - 0.65 * pow(p.x + 0.48, 2.0) + 0.18 * (p.x + 0.48) - wave * 0.6;
+      float d2 = p.y - curve2Y;
+      float u2 = d2 / 0.195;
+      if (abs(u2) < 1.35) {
+        float mask2 = smoothstep(1.22, 0.52, abs(u2));
+        float highlight2 = exp(-pow((u2 - 0.35) * 4.4, 2.0));
+        float rim2 = exp(-pow((u2 + 0.48) * 3.4, 2.0));
+        vec3 loopCol = vec3(0.28, 0.04, 0.24);
+        loopCol += vec3(0.98, 0.28, 0.44) * rim2 * 0.90;
+        loopCol += vec3(1.15, 0.92, 1.25) * highlight2 * 1.05;
+        col = max(col, loopCol * mask2 * 0.94);
+      }
+
+      return col;
+    }
+
+    vec3 bgLightRibs(vec2 uv, float t) {
+      vec2 p = uv;
+      float angle = 0.64;
+      float s = sin(angle);
+      float c = cos(angle);
+      vec2 rotP = vec2(p.x * c - p.y * s, p.x * s + p.y * c);
+
+      float ribFreq = 11.5;
+      float phase = rotP.y * ribFreq + sin(t * 0.25) * 0.15;
+      float cell = fract(phase);
+
+      float face = smoothstep(0.0, 0.12, cell) * smoothstep(1.0, 0.85, cell);
+      float edgeHL = exp(-pow((cell - 0.10) * 18.0, 2.0));
+      float groove = exp(-pow((cell - 0.94) * 14.0, 2.0));
+
+      vec3 coolSky = vec3(0.84, 0.92, 1.05);
+      vec3 warmSun = vec3(1.08, 1.02, 0.94);
+      vec3 baseGrad = mix(coolSky, warmSun, smoothstep(0.65, -0.65, p.y + p.x * 0.25));
+
+      vec3 col = baseGrad * (0.86 + 0.16 * face);
+      col += vec3(0.24, 0.24, 0.26) * edgeHL;
+      col -= vec3(0.26, 0.24, 0.22) * groove;
+      col += vec3(0.16, 0.10, 0.05) * exp(-length(p - vec2(-0.35, -0.55)) * 1.8);
+      return max(col, 0.0);
+    }
+
+    vec3 bgAurora(vec2 uv, float t) {
+      vec2 p = uv;
+      vec3 col = vec3(0.022, 0.035, 0.085);
+
+      float w1 = sin(p.x * 2.8 + t * 0.45) * 0.22 + cos(p.y * 2.2 - t * 0.3) * 0.15;
+      float band1 = exp(-pow((p.y - w1 + 0.12) * 3.1, 2.0));
+      float band2 = exp(-pow((p.y + w1 * 0.8 - 0.22) * 3.5, 2.0));
+
+      col += vec3(0.10, 0.88, 1.02) * band1 * 0.95;
+      col += vec3(0.55, 0.30, 1.15) * band2 * 0.92;
+      col += vec3(0.26, 1.15, 0.82) * exp(-length(p - vec2(0.32, -0.22)) * 2.1) * 0.65;
+      return col;
+    }
+
+    vec3 sampleBackground(vec2 uv, float t) {
+      if (u_theme < 0.5) return bgSilkRibbon(uv, t);
+      if (u_theme < 1.5) return bgLightRibs(uv, t);
+      return bgAurora(uv, t);
+    }
+
+    // ---------------------------------------------------------------------
+    // PROCEDURAL STUDIO SOFTBOX ENVIRONMENT MAP (IDENTICAL TO 3D DEPTH CARD)
+    // ---------------------------------------------------------------------
+    vec3 sampleStudioEnv(vec3 R, bool isLight) {
+      vec3 env = isLight ? vec3(0.45, 0.48, 0.54) : vec3(0.015, 0.012, 0.024);
+
+      // Overhead softbox panel (top-left in CSS Y-down coordinates)
+      vec3 softboxDir1 = normalize(vec3(-0.48, -0.72, 0.50));
+      float sb1 = smoothstep(0.72, 0.96, dot(R, softboxDir1));
+      env += vec3(1.55, 1.52, 1.50) * sb1;
+
+      // Crisp thin overhead strip light (gives signature liquid-glass contour)
+      float strip = exp(-pow((R.y + 0.58 - R.x * 0.22) * 14.0, 2.0)) * smoothstep(-0.2, 0.5, R.z);
+      env += vec3(1.10, 1.06, 1.02) * strip * 0.78;
+
+      // Warm bottom-right bounce softbox
+      vec3 softboxDir2 = normalize(vec3(0.62, 0.58, 0.52));
+      float sb2 = smoothstep(0.76, 0.97, dot(R, softboxDir2));
+      env += vec3(1.15, 0.85, 0.95) * sb2 * 0.85;
+
+      // Subtle cool side edge fill light
+      vec3 sideLight = normalize(vec3(-0.85, 0.15, 0.50));
+      float sb3 = smoothstep(0.80, 0.98, dot(R, sideLight));
+      env += vec3(0.85, 0.92, 1.15) * sb3 * 0.65;
+
+      return env;
+    }
+
+    // ---------------------------------------------------------------------
+    // 3D SCULPTED LIQUID GLASS SLAB SDF (Flat clear center + smooth curved bevel)
+    // ---------------------------------------------------------------------
+    float sdGlassSlab(vec3 p, vec3 halfExt, float cornerR, float bevelR) {
+      vec2 q2 = abs(p.xy) - (halfExt.xy - cornerR);
+      float d2 = length(max(q2, 0.0)) + min(max(q2.x, q2.y), 0.0) - cornerR;
+
+      vec2 w = vec2(d2 + bevelR, abs(p.z) - (halfExt.z - bevelR));
+      float d = length(max(w, 0.0)) + min(max(w.x, w.y), 0.0) - bevelR;
+
+      // Subtle optical lens micro-doming across the button face
+      float r2 = dot(p.xy / max(halfExt.xy, vec2(0.01)), p.xy / max(halfExt.xy, vec2(0.01)));
+      d -= 0.0022 * max(0.0, 1.0 - r2 * 0.75);
+
+      return d;
+    }
+
+    vec3 calcNormal(vec3 p, vec3 halfExt, float cornerR, float bevelR) {
+      vec2 e = vec2(0.0014, 0.0);
+      return normalize(vec3(
+        sdGlassSlab(p + e.xyy, halfExt, cornerR, bevelR) - sdGlassSlab(p - e.xyy, halfExt, cornerR, bevelR),
+        sdGlassSlab(p + e.yxy, halfExt, cornerR, bevelR) - sdGlassSlab(p - e.yxy, halfExt, cornerR, bevelR),
+        sdGlassSlab(p + e.yyx, halfExt, cornerR, bevelR) - sdGlassSlab(p - e.yyx, halfExt, cornerR, bevelR)
+      ));
+    }
+
+    // Project a 3D refracted ray onto the background plane behind the glass button
+    vec2 rayToBgUV(vec3 ro, vec3 rd, float bgZ, float S, float minDim, vec2 btnCenter, vec2 cssViewport) {
+      float tBg = (bgZ - ro.z) / min(rd.z, -0.05);
+      vec2 hitCss = btnCenter + (ro.xy + rd.xy * tBg) * S;
+      return vec2(
+        (hitCss.x - cssViewport.x * 0.5) / minDim,
+        -(hitCss.y - cssViewport.y * 0.5) / minDim
+      );
+    }
+
+    // True Two-Surface 3D Raytracing (Front Snell Entry -> Internal Volume -> Back Exit / TIR)
+    vec3 traceGlassChannel(
+      vec3 hitPos,
+      vec3 rd,
+      vec3 Nfront,
+      float ior,
+      vec3 halfExt,
+      float cornerR,
+      float bevelR,
+      float bgZ,
+      float S,
+      float minDim,
+      vec2 btnCenter,
+      vec2 cssViewport,
+      bool isLight,
+      out float travelDist
+    ) {
+      vec3 rdIn = refract(rd, Nfront, 1.0 / ior);
+      if (length(rdIn) < 0.001) {
+        rdIn = reflect(rd, Nfront);
+      }
+      rdIn = normalize(rdIn);
+
+      // Raymarch inside the solid 3D glass button volume to the back surface
+      vec3 pIn = hitPos + rdIn * 0.008;
+      float tIn = 0.008;
+      for (int k = 0; k < 22; k++) {
+        float dInside = -sdGlassSlab(pIn, halfExt, cornerR, bevelR);
+        if (dInside < 0.0012) break;
+        float stepLen = max(dInside, 0.0025);
+        tIn += stepLen;
+        pIn += rdIn * stepLen;
+        if (tIn > 0.8) break;
+      }
+      travelDist = tIn;
+
+      vec3 Nback = -calcNormal(pIn, halfExt, cornerR, bevelR);
+      vec3 rdOut = refract(rdIn, Nback, ior);
+
+      // Total Internal Reflection (TIR) along the steep curved bevel edges
+      if (length(rdOut) < 0.001) {
+        vec3 tirDir = reflect(rdIn, Nback);
+        vec2 uvTir = rayToBgUV(pIn, normalize(vec3(tirDir.xy, -abs(tirDir.z) - 0.35)), bgZ, S, minDim, btnCenter, cssViewport);
+        vec3 tirBg = sampleBackground(uvTir, u_time);
+        vec3 tirEnv = sampleStudioEnv(tirDir, isLight);
+        return tirBg * 0.85 + tirEnv * 0.55;
+      }
+
+      rdOut = normalize(rdOut);
+      vec2 exitUV = rayToBgUV(pIn, rdOut, bgZ, S, minDim, btnCenter, cssViewport);
+      return sampleBackground(exitUV, u_time);
+    }
+
+    // ---------------------------------------------------------------------
+    // MAIN: RENDER BACKDROP + ALL 3D RAYTRACED LIQUID GLASS BUTTONS
+    // ---------------------------------------------------------------------
+    void main() {
+      vec2 cssViewport = u_res / u_dpr;
+      vec2 cssFrag = vec2(gl_FragCoord.x / u_dpr, (u_res.y - gl_FragCoord.y) / u_dpr);
+      float minDim = min(cssViewport.x, cssViewport.y);
+
+      vec2 bgUV = vec2(
+        (cssFrag.x - cssViewport.x * 0.5) / minDim,
+        -(cssFrag.y - cssViewport.y * 0.5) / minDim
+      );
+
+      vec3 col = sampleBackground(bgUV, u_time);
+      bool isLight = (u_theme > 0.5 && u_theme < 1.5);
+
+      // Match the exact optical tuning of the 3D Depth Card
+      float S = 100.0;
+      float persp = 1200.0 / S;
+      float uRefract  = 1.15;
+      float uDepth    = 1.10;
+      float uSpecular = 1.75;
+
+      for (int i = 0; i < 12; i++) {
+        if (i >= u_count) break;
+
+        vec2 btnCenter = u_rects[i].xy;
+        vec2 halfSz    = u_rects[i].zw;
+        float cornerPx = min(u_props[i].x, min(halfSz.x, halfSz.y));
+        float press    = u_props[i].y;
+        float active   = u_props[i].z;
+
+        vec2 rel = cssFrag - btnCenter;
+
+        // Fast 2D bounding-box early exit (ensures 3D raymarching runs for at most 1 button per pixel)
+        if (abs(rel.x) > halfSz.x + 26.0 || abs(rel.y) > halfSz.y + 26.0) {
+          continue;
+        }
+
+        // Tactile 3D liquid compression when pressed
+        float scale = 1.0 - 0.04 * press;
+        vec2 effHalfPx = halfSz * scale;
+        float effCornerPx = min(cornerPx * scale, min(effHalfPx.x, effHalfPx.y));
+
+        // 3D physical glass button dimensions in shader space
+        float thickness = ((13.5 - 2.0 * press) * uDepth) / S;
+        float cornerR   = effCornerPx / S;
+        float bevelR    = min(thickness * 0.94, min(effHalfPx.y * 0.48, 12.2 * uDepth) / S);
+        vec3 halfExt    = vec3(effHalfPx.x / S, effHalfPx.y / S, thickness);
+        float bgZ       = -thickness - (0.36 - 0.10 * press);
+
+        vec3 ro = vec3(0.0, 0.0, persp);
+        vec3 rd = normalize(vec3(rel.x / S, rel.y / S, -persp));
+
+        // 1. Physical drop shadow + clear center light transmission + caustic focus ring
+        {
+          float tShadow = (bgZ - ro.z) / rd.z;
+          vec2 pShadow = ro.xy + rd.xy * tShadow + vec2(0.035, -0.075 * (1.0 - 0.35 * press));
+          vec2 qs = abs(pShadow) - (halfExt.xy - cornerR);
+          float ds = length(max(qs, 0.0)) + min(max(qs.x, qs.y), 0.0) - cornerR;
+
+          float shStrength = isLight ? 0.24 : 0.56;
+          float shadow = smoothstep(0.18, -0.04, ds) * shStrength;
+          float clearTransmit = smoothstep(0.02, -0.16, ds) * 0.55;
+          float causticRing = exp(-pow((ds + 0.04) * 18.0, 2.0)) * (isLight ? 0.14 : 0.24);
+
+          col *= (1.0 - shadow * (1.0 - clearTransmit));
+          col += col * causticRing + vec3(0.045, 0.032, 0.048) * causticRing;
+        }
+
+        // 2. Sphere trace the front surface of the 3D sculpted liquid glass button
+        float t = max(0.0, (halfExt.z + 0.18 - ro.z) / rd.z);
+        bool hit = false;
+        vec3 hitPos = vec3(0.0);
+
+        for (int s = 0; s < 34; s++) {
+          vec3 p = ro + rd * t;
+          float d = sdGlassSlab(p, halfExt, cornerR, bevelR);
+          if (d < 0.0007) {
+            hit = true;
+            hitPos = p;
+            break;
+          }
+          t += d;
+          if (t > persp + 1.5) break;
+        }
+
+        if (!hit) continue;
+
+        // 3. Front surface normal, view vector & physical Schlick Fresnel (F0 = 0.042)
+        vec3 N = calcNormal(hitPos, halfExt, cornerR, bevelR);
+        vec3 V = -rd;
+        float NdotV = max(dot(N, V), 0.0);
+
+        float F0 = 0.042;
+        float fresnel = F0 + (1.0 - F0) * pow(1.0 - NdotV, 5.0);
+
+        // 4. Physically separated R/G/B wavelength IORs for authentic chromatic dispersion
+        float baseIOR = 1.0 + 0.44 * uRefract;
+        float disp = 0.040 * uRefract;
+
+        float distR, distG, distB;
+        float colR = traceGlassChannel(hitPos, rd, N, baseIOR - disp, halfExt, cornerR, bevelR, bgZ, S, minDim, btnCenter, cssViewport, isLight, distR).r;
+        float colG = traceGlassChannel(hitPos, rd, N, baseIOR,        halfExt, cornerR, bevelR, bgZ, S, minDim, btnCenter, cssViewport, isLight, distG).g;
+        float colB = traceGlassChannel(hitPos, rd, N, baseIOR + disp, halfExt, cornerR, bevelR, bgZ, S, minDim, btnCenter, cssViewport, isLight, distB).b;
+
+        vec3 refracted = vec3(colR, colG, colB);
+
+        // Beer-Lambert optical glass absorption (crystal clear center, subtle depth along thick bevel)
+        vec3 absorbCoeff = vec3(0.18, 0.09, 0.11);
+        vec3 transmittance = exp(-absorbCoeff * max(0.0, distG - thickness * 1.8));
+        refracted *= transmittance;
+
+        // 5. Studio softbox environment reflections + crisp key & rim specular highlights
+        vec3 R = reflect(rd, N);
+        vec3 envRefl = sampleStudioEnv(R, isLight);
+
+        vec3 L1 = normalize(vec3(-0.52, -0.70, 0.62));
+        vec3 L2 = normalize(vec3(0.64, 0.56, 0.52));
+        vec3 H1 = normalize(L1 + V);
+        vec3 H2 = normalize(L2 + V);
+
+        float spec1 = pow(max(dot(N, H1), 0.0), 220.0) * 1.45 + pow(max(dot(N, H1), 0.0), 38.0) * 0.22;
+        float spec2 = pow(max(dot(N, H2), 0.0), 140.0) * 0.78;
+        vec3 specular = vec3(1.0, 0.99, 0.97) * (spec1 + spec2) * (0.48 * uSpecular);
+
+        // Signature prismatic edge curvature grazing sheen from the 3D Depth Card
+        float edgeCurve = clamp(1.0 - abs(N.z), 0.0, 1.0);
+        vec3 prism = 0.5 + 0.5 * cos(6.2831 * (edgeCurve * 0.65 + vec3(0.0, 0.33, 0.67) + dot(N.xy, vec2(0.75, 0.45))));
+        vec3 rimEdge = mix(vec3(1.0), prism, 0.24) * pow(1.0 - NdotV, 3.4) * 0.38 * uSpecular;
+
+        // Energy-conserving blend of refracted interior + Fresnel studio reflections
+        vec3 glassCol = mix(refracted, envRefl, clamp(fresnel * (0.65 + 0.35 * uSpecular), 0.0, 0.92));
+        glassCol += specular + rimEdge;
+
+        // Subtle luminous internal tint when a toggle button (Follow/Like/Repost/Save) is active
+        glassCol += vec3(0.14, 0.12, 0.18) * active * (0.35 + 0.65 * edgeCurve);
+
+        // Smooth antialiased grazing silhouette blend
+        float edgeAlpha = smoothstep(0.0, 0.07, NdotV + 0.028);
+        col = mix(col, glassCol, edgeAlpha);
+      }
+
+      // ACES Filmic Tone Mapping + 8-bit dither (identical to 3D Depth Card)
+      col = acesToneMap(col);
+      col += (hash12(gl_FragCoord.xy) - 0.5) / 255.0;
+
+      gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+    }
+  </script>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION LOGIC: BUTTON STATE, INTERACTIONS & WEBGL SYNC            -->
+  <!-- ===================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      const canvas = document.getElementById('gl-canvas');
+      const toastEl = document.getElementById('toast');
+      const glassButtons = Array.from(document.querySelectorAll('[data-glass="true"]'));
+      const themePills = Array.from(document.querySelectorAll('.theme-pill'));
+
+      // Track per-button smooth spring press & active states
+      const btnStates = glassButtons.map(() => ({
+        pressed: false,
+        pressVal: 0.0,
+        active: false,
+        activeVal: 0.0
+      }));
+
+      let currentTheme = 0; // 0 = Silk, 1 = Light Ribs, 2 = Aurora
+      let toastTimer = null;
+
+      function showToast(message) {
+        toastEl.textContent = message;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove('show');
+        }, 1800);
+      }
+
+      // Theme switching
+      themePills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+          const idx = Number(pill.dataset.theme);
+          currentTheme = idx;
+          themePills.forEach((p) => p.classList.toggle('active', p === pill));
+          if (idx === 1) {
+            document.body.classList.remove('theme-dark');
+            document.body.classList.add('theme-light');
+          } else {
+            document.body.classList.remove('theme-light');
+            document.body.classList.add('theme-dark');
+          }
+        });
+      });
+
+      // Attach liquid press & social toggle interactions to each button
+      glassButtons.forEach((btn, i) => {
+        const st = btnStates[i];
+
+        btn.addEventListener('pointerdown', () => {
+          st.pressed = true;
+        });
+
+        const release = () => {
+          st.pressed = false;
+        };
+        btn.addEventListener('pointerup', release);
+        btn.addEventListener('pointerleave', release);
+        btn.addEventListener('pointercancel', release);
+
+        btn.addEventListener('click', () => {
+          const toggleType = btn.dataset.toggle;
+
+          if (toggleType === 'follow') {
+            st.active = !st.active;
+            const label = document.getElementById('label-follow');
+            const icon = document.getElementById('icon-follow');
+            if (st.active) {
+              label.textContent = 'Following';
+              icon.innerHTML =
+                '<circle cx="9.5" cy="7.5" r="3.5" />' +
+                '<path d="M3 19.5c0-3.314 2.91-6 6.5-6s6.5 2.686 6.5 6" />' +
+                '<path d="m16.5 11.5 1.8 1.8 3.7-3.8" />';
+              showToast('Following account');
+            } else {
+              label.textContent = 'Follow';
+              icon.innerHTML =
+                '<circle cx="9.5" cy="7.5" r="3.5" />' +
+                '<path d="M3 19.5c0-3.314 2.91-6 6.5-6s6.5 2.686 6.5 6" />' +
+                '<path d="M19 8v6" />' +
+                '<path d="M16 11h6" />';
+              showToast('Unfollowed account');
+            }
+          } else if (toggleType === 'like') {
+            st.active = !st.active;
+            const icon = document.getElementById('icon-like');
+            const count = document.getElementById('count-like');
+            if (st.active) {
+              icon.setAttribute('fill', '#ff3b5c');
+              icon.setAttribute('stroke', '#ff3b5c');
+              icon.style.transform = 'scale(1.16)';
+              count.textContent = '2.5k';
+              showToast('Liked post');
+            } else {
+              icon.setAttribute('fill', 'none');
+              icon.setAttribute('stroke', 'currentColor');
+              icon.style.transform = 'scale(1)';
+              count.textContent = '2.4k';
+            }
+          } else if (toggleType === 'repost') {
+            st.active = !st.active;
+            const icon = document.getElementById('icon-repost');
+            icon.setAttribute('stroke', st.active ? '#22c55e' : 'currentColor');
+            showToast(st.active ? 'Reposted to your feed' : 'Removed repost');
+          } else if (toggleType === 'save') {
+            st.active = !st.active;
+            const icon = document.getElementById('icon-save');
+            icon.setAttribute('fill', st.active ? '#f59e0b' : 'none');
+            icon.setAttribute('stroke', st.active ? '#f59e0b' : 'currentColor');
+            showToast(st.active ? 'Saved to bookmarks' : 'Removed from bookmarks');
+          } else if (btn.dataset.action) {
+            showToast(btn.dataset.action);
+          }
+        });
+      });
+
+      // ---------------------------------------------------------------------
+      // WEBGL ENGINE
+      // ---------------------------------------------------------------------
+      function startWebGL() {
+        let gl = null;
+        try {
+          gl = canvas.getContext('webgl', { antialias: true, alpha: false, powerPreference: 'high-performance' });
+        } catch (err) {
+          gl = null;
+        }
+
+        if (!gl) {
+          // Graceful CSS glass fallback if WebGL is unavailable
+          glassButtons.forEach((btn) => {
+            btn.style.background = 'rgba(255, 255, 255, 0.14)';
+            btn.style.backdropFilter = 'blur(14px)';
+          });
+          return;
+        }
+
+        function compileShader(type, source) {
+          const shader = gl.createShader(type);
+          gl.shaderSource(shader, source);
+          gl.compileShader(shader);
+          if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+            console.error('Shader compile error:', gl.getShaderInfoLog(shader));
+            gl.deleteShader(shader);
+            return null;
+          }
+          return shader;
+        }
+
+        const vs = compileShader(gl.VERTEX_SHADER, document.getElementById('vs-source').textContent);
+        const fs = compileShader(gl.FRAGMENT_SHADER, document.getElementById('fs-source').textContent);
+        if (!vs || !fs) return;
+
+        const program = gl.createProgram();
+        gl.attachShader(program, vs);
+        gl.attachShader(program, fs);
+        gl.linkProgram(program);
+        if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+          console.error('Program link error:', gl.getProgramInfoLog(program));
+          return;
+        }
+
+        gl.useProgram(program);
+
+        // Fullscreen quad
+        const quad = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, quad);
+        gl.bufferData(
+          gl.ARRAY_BUFFER,
+          new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]),
+          gl.STATIC_DRAW
+        );
+        const aPos = gl.getAttribLocation(program, 'a_pos');
+        gl.enableVertexAttribArray(aPos);
+        gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+
+        const uRes   = gl.getUniformLocation(program, 'u_res');
+        const uDpr   = gl.getUniformLocation(program, 'u_dpr');
+        const uTime  = gl.getUniformLocation(program, 'u_time');
+        const uTheme = gl.getUniformLocation(program, 'u_theme');
+        const uCount = gl.getUniformLocation(program, 'u_count');
+        const uRects = gl.getUniformLocation(program, 'u_rects');
+        const uProps = gl.getUniformLocation(program, 'u_props');
+
+        const rectData = new Float32Array(12 * 4);
+        const propData = new Float32Array(12 * 4);
+
+        let dpr = Math.min(window.devicePixelRatio || 1, 2);
+        function handleResize() {
+          dpr = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = Math.floor(window.innerWidth * dpr);
+          canvas.height = Math.floor(window.innerHeight * dpr);
+          gl.viewport(0, 0, canvas.width, canvas.height);
+        }
+        window.addEventListener('resize', handleResize);
+        handleResize();
+
+        let lastTime = performance.now();
+        const startTime = lastTime;
+
+        function animate(now) {
+          const dt = Math.min(0.05, (now - lastTime) * 0.001);
+          lastTime = now;
+          const elapsed = (now - startTime) * 0.001;
+
+          const count = Math.min(glassButtons.length, 12);
+
+          // Sync every HTML button's exact viewport position, border-radius, and press spring to WebGL
+          for (let i = 0; i < count; i++) {
+            const btn = glassButtons[i];
+            const st = btnStates[i];
+            const r = btn.getBoundingClientRect();
+            const cs = window.getComputedStyle(btn);
+            const radius = parseFloat(cs.borderTopLeftRadius) || (r.height * 0.5);
+
+            // Smooth spring interpolation for liquid press & active states
+            const targetPress = st.pressed ? 1.0 : 0.0;
+            st.pressVal += (targetPress - st.pressVal) * Math.min(1.0, dt * 18.0);
+
+            const targetActive = st.active ? 1.0 : 0.0;
+            st.activeVal += (targetActive - st.activeVal) * Math.min(1.0, dt * 10.0);
+
+            const base = i * 4;
+            rectData[base]     = r.left + r.width * 0.5;
+            rectData[base + 1] = r.top + r.height * 0.5;
+            rectData[base + 2] = r.width * 0.5;
+            rectData[base + 3] = r.height * 0.5;
+
+            propData[base]     = radius;
+            propData[base + 1] = st.pressVal;
+            propData[base + 2] = st.activeVal;
+            propData[base + 3] = 0.0;
+          }
+
+          gl.uniform2f(uRes, canvas.width, canvas.height);
+          gl.uniform1f(uDpr, dpr);
+          gl.uniform1f(uTime, elapsed);
+          gl.uniform1f(uTheme, currentTheme);
+          gl.uniform1i(uCount, count);
+          gl.uniform4fv(uRects, rectData);
+          gl.uniform4fv(uProps, propData);
+
+          gl.drawArrays(gl.TRIANGLES, 0, 6);
+          requestAnimationFrame(animate);
+        }
+
+        requestAnimationFrame(animate);
+      }
+
+      if (document.readyState === 'complete') {
+        startWebGL();
+      } else {
+        window.addEventListener('load', startWebGL);
+      }
+    })();
+  </script>
+</body>
+</html>
+```

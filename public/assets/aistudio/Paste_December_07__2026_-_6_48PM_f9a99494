@@ -1,0 +1,1056 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Monogram — Claim Username &amp; Log In</title>
+  <!-- Tailwind CSS for responsive layout & spacing -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter & JetBrains Mono Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      background-color: #000000;
+      color: #ffffff;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: background-color 0.28s ease, color 0.28s ease;
+    }
+
+    .font-mono-ui {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    /* Fullscreen WebGL 3D Clear Liquid Glass Renderer */
+    #bg-gl {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Centered Mobile Auth Stage */
+    .auth-stage {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 64px 20px 36px;
+    }
+
+    /* Pure Borderless 3D Clear Liquid Glass Shells (Raytraced live by WebGL) */
+    .lg-card {
+      position: relative;
+      background: transparent;
+      border: none;
+      border-radius: 30px;
+      overflow: hidden;
+    }
+
+    .lg-badge {
+      position: relative;
+      background: transparent;
+      border: none;
+      border-radius: 18px;
+    }
+
+    .lg-track {
+      position: relative;
+      background: transparent;
+      border: none;
+      border-radius: 9999px;
+    }
+
+    .lg-pill {
+      position: relative;
+      background: transparent;
+      border: none;
+      border-radius: 9999px;
+      cursor: pointer;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s ease;
+    }
+
+    .lg-pill:active {
+      transform: scale(0.96);
+    }
+
+    /* Crystal White High-Contrast Active Pill (Claim Username / Log In / Primary CTA) */
+    .lg-pill.active-bright {
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.99) 0%, rgba(238, 240, 248, 0.95) 100%);
+      color: #090a0f !important;
+      text-shadow: none !important;
+      box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, 1), 0 10px 26px rgba(0, 0, 0, 0.48);
+    }
+
+    .lg-pill.active-bright * {
+      color: #090a0f !important;
+      text-shadow: none !important;
+    }
+
+    /* Clean Recessed Input Field inside the 3D Liquid Glass Card */
+    .auth-field {
+      position: relative;
+      background: rgba(255, 255, 255, 0.032);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      border-radius: 14px;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .auth-field:focus-within {
+      border-color: rgba(255, 255, 255, 0.38);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    /* Recessed Password Strength Panel matching Screenshot */
+    .auth-strength-box {
+      background: rgba(5, 5, 12, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+    }
+
+    .str-seg {
+      height: 3.5px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.12);
+      transition: background 0.25s ease;
+    }
+
+    .auth-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 9px;
+      font-size: 10.5px;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      color: rgba(255, 255, 255, 0.58);
+      transition: all 0.22s ease;
+    }
+
+    .auth-chip.met {
+      background: rgba(52, 211, 153, 0.14);
+      border-color: rgba(52, 211, 153, 0.45);
+      color: #6ee7b7;
+    }
+
+    /* Subtle text readability glow over clear glass */
+    body:not(.theme-white) .lg-card *,
+    body:not(.theme-white) .lg-pill:not(.active-bright) {
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.52);
+    }
+
+    /* ===================================================================== */
+    /* PURE WHITE 3D CLEAR LIQUID GLASS THEME                                */
+    /* ===================================================================== */
+    body.theme-white {
+      background-color: #ffffff;
+      color: #0e1015;
+    }
+
+    body.theme-white .t-main {
+      color: #0e1015 !important;
+    }
+
+    body.theme-white .t-sub {
+      color: rgba(14, 16, 21, 0.58) !important;
+    }
+
+    body.theme-white .t-muted {
+      color: rgba(14, 16, 21, 0.48) !important;
+    }
+
+    body.theme-white .lg-card *,
+    body.theme-white .lg-pill:not(.active-bright) {
+      text-shadow: 0 1px 4px rgba(255, 255, 255, 0.72);
+    }
+
+    body.theme-white .lg-pill.active-bright {
+      background: linear-gradient(155deg, #161822 0%, #090b10 100%) !important;
+      color: #ffffff !important;
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.22), 0 8px 22px rgba(14, 16, 21, 0.18) !important;
+    }
+
+    body.theme-white .lg-pill.active-bright * {
+      color: #ffffff !important;
+    }
+
+    body.theme-white .auth-field {
+      background: rgba(14, 16, 21, 0.035);
+      border-color: rgba(14, 16, 21, 0.12);
+    }
+
+    body.theme-white .auth-field:focus-within {
+      border-color: rgba(14, 16, 21, 0.36);
+      background: rgba(14, 16, 21, 0.055);
+    }
+
+    body.theme-white .auth-field input {
+      color: #0e1015;
+    }
+
+    body.theme-white .auth-field input::placeholder {
+      color: rgba(14, 16, 21, 0.42);
+    }
+
+    body.theme-white .auth-strength-box {
+      background: rgba(14, 16, 21, 0.04);
+      border-color: rgba(14, 16, 21, 0.10);
+    }
+
+    body.theme-white .str-seg {
+      background: rgba(14, 16, 21, 0.12);
+    }
+
+    body.theme-white .auth-chip {
+      background: rgba(14, 16, 21, 0.045);
+      border-color: rgba(14, 16, 21, 0.10);
+      color: rgba(14, 16, 21, 0.62);
+    }
+
+    body.theme-white .auth-chip.met {
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(16, 185, 129, 0.42);
+      color: #059669;
+    }
+
+    /* Graceful CSS glass fallback if WebGL is disabled */
+    .no-webgl .lg-card,
+    .no-webgl .lg-badge,
+    .no-webgl .lg-track,
+    .no-webgl .lg-pill:not(.active-bright) {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.03));
+      box-shadow: inset 0 1px 1.2px rgba(255, 255, 255, 0.28), 0 12px 32px rgba(0, 0, 0, 0.5);
+    }
+
+    body.theme-white.no-webgl .lg-card,
+    body.theme-white.no-webgl .lg-badge,
+    body.theme-white.no-webgl .lg-track,
+    body.theme-white.no-webgl .lg-pill:not(.active-bright) {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.82), rgba(242, 244, 248, 0.55));
+      box-shadow: inset 0 1px 1.2px rgba(255, 255, 255, 0.95), 0 10px 28px rgba(14, 16, 21, 0.1);
+    }
+
+    /* Non-intrusive Toast Notification (No alert/confirm) */
+    #toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translate(-50%, -22px);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 60;
+      padding: 10px 18px;
+      border-radius: 9999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #ffffff;
+      background: rgba(14, 14, 20, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.20);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.6);
+      transition: opacity 0.22s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      white-space: nowrap;
+    }
+
+    body.theme-white #toast {
+      color: #0e1015;
+      background: rgba(255, 255, 255, 0.96);
+      border-color: rgba(14, 16, 21, 0.14);
+      box-shadow: 0 12px 28px rgba(14, 16, 21, 0.14);
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+  </style>
+</head>
+<body class="antialiased">
+
+  <!-- Fullscreen WebGL 3D Clear Liquid Glass Canvas -->
+  <canvas id="bg-gl"></canvas>
+
+  <!-- Toast Feedback -->
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Top-Right White / Black Theme Toggle Pill -->
+  <div class="fixed top-4 right-4 z-30">
+    <button
+      id="theme-toggle-btn"
+      class="lg-pill h-9 px-3.5 flex items-center gap-2 text-[11.5px] font-mono-ui font-medium t-main text-white"
+      onclick="toggleTheme()"
+      aria-label="Toggle White and Black theme"
+      type="button"
+    >
+      <span id="theme-dot" class="w-2.5 h-2.5 rounded-full bg-white border border-black/25"></span>
+      <span id="theme-label">White</span>
+    </button>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MONOGRAM AUTH STAGE (CLAIM USERNAME & LOG IN)                         -->
+  <!-- ===================================================================== -->
+  <main class="auth-stage">
+    <div class="w-full max-w-[392px] flex flex-col items-center">
+
+      <!-- Geometric Aperture M Logo Badge -->
+      <div class="lg-badge w-[60px] h-[60px] flex items-center justify-center mb-4">
+        <svg class="w-[34px] h-[34px] t-main text-white" viewBox="0 0 40 40" fill="none" stroke="currentColor">
+          <rect x="4" y="4" width="32" height="32" rx="3" stroke-width="1.2" stroke-opacity="0.72" />
+          <polygon points="20,4 36,15 28,36 12,36 4,15" stroke-width="0.85" stroke-opacity="0.42" />
+          <polygon points="20,36 4,25 12,4 28,4 36,25" stroke-width="0.85" stroke-opacity="0.28" />
+          <path d="M10.5 29V11H14.4L20 19.4L25.6 11H29.5V29H26.2V16.6L20 25.2L13.8 16.6V29H10.5Z" stroke-width="1.5" stroke-linejoin="round" />
+        </svg>
+      </div>
+
+      <!-- Brand Title & Tagline -->
+      <h1 class="text-[28px] font-semibold tracking-tight t-main text-white leading-tight">Monogram</h1>
+      <p class="text-[12.5px] t-sub text-white/55 mt-1.5 mb-7 text-center">
+        Minimal visual journal. No email. Just your handle.
+      </p>
+
+      <!-- Main 3D Clear Liquid Glass Auth Card -->
+      <form id="auth-form" class="lg-card w-full p-5 flex flex-col gap-4" novalidate>
+
+        <!-- Segmented Pill Switcher: Claim Username | Log In -->
+        <div class="lg-track p-1.5 grid grid-cols-2 gap-1.5" role="tablist" aria-label="Authentication mode">
+          <button
+            id="tab-claim"
+            class="lg-pill active-bright h-[42px] text-[13px] font-semibold"
+            role="tab"
+            aria-selected="true"
+            onclick="setAuthMode('claim')"
+            type="button"
+          >
+            Claim Username
+          </button>
+          <button
+            id="tab-login"
+            class="lg-pill h-[42px] text-[13px] font-medium t-main text-white/85"
+            role="tab"
+            aria-selected="false"
+            onclick="setAuthMode('login')"
+            type="button"
+          >
+            Log In
+          </button>
+        </div>
+
+        <!-- Username Input Group -->
+        <div class="flex flex-col gap-1.5 pt-1">
+          <div class="auth-field flex items-center gap-2.5 px-3.5 h-[48px]">
+            <svg class="w-[16px] h-[16px] t-muted text-white/50 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8" />
+            </svg>
+            <input
+              id="input-username"
+              type="text"
+              maxlength="24"
+              class="flex-1 bg-transparent border-none outline-none text-[14px] t-main text-white placeholder-white/40"
+              placeholder="Username"
+              autocomplete="off"
+              autocapitalize="none"
+              spellcheck="false"
+            />
+            <span id="username-status" class="hidden text-[10.5px] font-mono-ui shrink-0"></span>
+          </div>
+          <span class="text-[10.5px] font-mono-ui t-muted text-white/45 px-1 leading-snug">
+            Letters, numbers, underscores &amp; periods (3-24 chars)
+          </span>
+        </div>
+
+        <!-- Password Input Group -->
+        <div class="flex flex-col gap-1.5">
+          <div class="auth-field flex items-center gap-2.5 px-3.5 h-[48px]">
+            <svg class="w-[15px] h-[15px] t-muted text-white/50 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M17 10h-1V7a4 4 0 0 0-8 0v3H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2Zm-6.8-3a2.2 2.2 0 0 1 4.4 0v3h-4.4V7Z" />
+            </svg>
+            <input
+              id="input-password"
+              type="password"
+              class="flex-1 bg-transparent border-none outline-none text-[14px] t-main text-white placeholder-white/40"
+              placeholder="Password"
+              autocomplete="off"
+            />
+            <button
+              id="eye-toggle-btn"
+              class="bg-transparent border-none p-1 t-muted text-white/55 hover:text-white cursor-pointer flex items-center justify-center shrink-0"
+              onclick="togglePasswordVisibility()"
+              aria-label="Show or hide password"
+              type="button"
+            >
+              <svg id="eye-icon" class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+            </button>
+          </div>
+          <span id="password-hint" class="text-[10.5px] font-mono-ui t-muted text-white/45 px-1 leading-relaxed">
+            Use 8+ chars with alphabets, numbers &amp; symbols. Hashed before leaving your device.
+          </span>
+        </div>
+
+        <!-- Live Password Strength Box (Claim Username Mode Only) -->
+        <div id="strength-panel" class="auth-strength-box p-3.5 flex flex-col gap-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[12px] font-medium t-sub text-white/70">Password strength</span>
+            <span id="strength-label" class="text-[10.5px] font-mono-ui t-muted"></span>
+          </div>
+
+          <div class="grid grid-cols-4 gap-1.5">
+            <div id="seg-0" class="str-seg"></div>
+            <div id="seg-1" class="str-seg"></div>
+            <div id="seg-2" class="str-seg"></div>
+            <div id="seg-3" class="str-seg"></div>
+          </div>
+
+          <p class="text-[11px] t-muted text-white/50 m-0 leading-snug">
+            Use 8+ characters mixing letters, numbers, and symbols.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+            <span id="chip-len" class="auth-chip font-mono-ui">
+              <svg class="chip-icon w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="8" /></svg>
+              <span>8+ chars</span>
+            </span>
+            <span id="chip-low" class="auth-chip font-mono-ui">
+              <svg class="chip-icon w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="8" /></svg>
+              <span>a-z</span>
+            </span>
+            <span id="chip-upp" class="auth-chip font-mono-ui">
+              <svg class="chip-icon w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="8" /></svg>
+              <span>A-Z</span>
+            </span>
+            <span id="chip-num" class="auth-chip font-mono-ui">
+              <svg class="chip-icon w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="8" /></svg>
+              <span>0-9</span>
+            </span>
+            <span id="chip-sym" class="auth-chip font-mono-ui">
+              <svg class="chip-icon w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="8" /></svg>
+              <span>!@#</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Primary Rounded-Full Submit CTA -->
+        <button
+          id="submit-btn"
+          class="lg-pill active-bright w-full h-[50px] text-[14px] font-semibold mt-1"
+          type="submit"
+        >
+          Claim Permanently
+        </button>
+
+      </form>
+    </div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- WEBGL 3D CLEAR LIQUID GLASS SHADERS                                   -->
+  <!-- ===================================================================== -->
+  <script id="bg-vs" type="x-shader/x-vertex">
+    attribute vec2 a_pos;
+    void main() {
+      gl_Position = vec4(a_pos, 0.0, 1.0);
+    }
+  </script>
+
+  <script id="bg-fs" type="x-shader/x-fragment">
+    precision highp float;
+
+    uniform vec2 u_res;
+    uniform float u_dpr;
+    uniform float u_isWhite;
+    uniform int u_count;
+    uniform vec4 u_rects[10];   // (centerX, centerY, halfW, halfH) in CSS px
+    uniform vec4 u_props[10];   // (cornerR, press, role, thickMul)
+
+    vec3 acesToneMap(vec3 x) {
+      const float a = 2.51;
+      const float b = 0.03;
+      const float c = 2.43;
+      const float d = 0.59;
+      const float e = 0.14;
+      return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
+    }
+
+    float hash12(vec2 p) {
+      vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+      p3 += dot(p3, p3.yzx + 33.33);
+      return fract((p3.x + p3.y) * p3.z);
+    }
+
+    // Pure Zero-Backdrop AMOLED Black or Clean Pure White Canvas
+    vec3 sampleBackground(float isWhite) {
+      if (isWhite > 0.5) {
+        return vec3(1.18, 1.19, 1.22);
+      }
+      return vec3(0.012, 0.013, 0.018);
+    }
+
+    // Studio Softbox Reflections (Calibrated for Sculpted 3D Clear Liquid Glass)
+    vec3 sampleStudioEnv(vec3 R, float isWhite) {
+      vec3 env = isWhite > 0.5 ? vec3(0.62, 0.65, 0.72) : vec3(0.052, 0.058, 0.072);
+
+      // Key overhead softbox panel
+      vec3 softboxDir1 = normalize(vec3(-0.46, -0.74, 0.49));
+      env += vec3(1.78, 1.76, 1.74) * smoothstep(0.66, 0.96, dot(R, softboxDir1));
+
+      // Crisp specular strip reflection across the curved meniscus top edge
+      float strip = exp(-pow((R.y + 0.58 - R.x * 0.22) * 14.0, 2.0)) * smoothstep(-0.2, 0.5, R.z);
+      env += vec3(1.26, 1.22, 1.18) * strip * 0.92;
+
+      // Secondary lower-right rim reflection
+      vec3 softboxDir2 = normalize(vec3(0.62, 0.58, 0.52));
+      env += vec3(0.98, 1.02, 1.16) * smoothstep(0.72, 0.97, dot(R, softboxDir2)) * 0.90;
+
+      // Cool left fill softbox
+      vec3 sideLight = normalize(vec3(-0.85, 0.15, 0.50));
+      env += vec3(0.88, 0.96, 1.20) * smoothstep(0.76, 0.98, dot(R, sideLight)) * 0.72;
+
+      return env;
+    }
+
+    // 3D Sculpted Liquid Glass Slab SDF (Flat optical center + pillowed curved bevel)
+    float sdGlassSlab(vec3 p, vec3 halfExt, float cornerR, float bevelR) {
+      vec2 q2 = abs(p.xy) - (halfExt.xy - cornerR);
+      float d2 = length(max(q2, 0.0)) + min(max(q2.x, q2.y), 0.0) - cornerR;
+      vec2 w = vec2(d2 + bevelR, abs(p.z) - (halfExt.z - bevelR));
+      float d = length(max(w, 0.0)) + min(max(w.x, w.y), 0.0) - bevelR;
+      vec2 nr = p.xy / max(halfExt.xy, vec2(0.01));
+      d -= 0.0018 * max(0.0, 1.0 - dot(nr, nr) * 0.75);
+      return d;
+    }
+
+    vec3 calcNormal(vec3 p, vec3 halfExt, float cornerR, float bevelR) {
+      vec2 e = vec2(0.0015, 0.0);
+      return normalize(vec3(
+        sdGlassSlab(p + e.xyy, halfExt, cornerR, bevelR) - sdGlassSlab(p - e.xyy, halfExt, cornerR, bevelR),
+        sdGlassSlab(p + e.yxy, halfExt, cornerR, bevelR) - sdGlassSlab(p - e.yxy, halfExt, cornerR, bevelR),
+        sdGlassSlab(p + e.yyx, halfExt, cornerR, bevelR) - sdGlassSlab(p - e.yyx, halfExt, cornerR, bevelR)
+      ));
+    }
+
+    vec3 traceGlassChannel(
+      vec3 hitPos, vec3 rd, vec3 Nfront, float ior, vec3 halfExt, float cornerR,
+      float bevelR, float isWhite, out float travelDist
+    ) {
+      vec3 rdIn = refract(rd, Nfront, 1.0 / ior);
+      if (length(rdIn) < 0.001) rdIn = reflect(rd, Nfront);
+      rdIn = normalize(rdIn);
+
+      if (abs(Nfront.z) > 0.992) {
+        travelDist = (hitPos.z + halfExt.z) / max(-rdIn.z, 0.15);
+        return sampleBackground(isWhite);
+      }
+
+      vec3 pIn = hitPos + rdIn * 0.008;
+      float tIn = 0.008;
+      for (int k = 0; k < 16; k++) {
+        float dInside = -sdGlassSlab(pIn, halfExt, cornerR, bevelR);
+        if (dInside < 0.0015) break;
+        float stepLen = max(dInside, 0.003);
+        tIn += stepLen;
+        pIn += rdIn * stepLen;
+        if (tIn > 0.90) break;
+      }
+      travelDist = tIn;
+
+      vec3 Nback = -calcNormal(pIn, halfExt, cornerR, bevelR);
+      vec3 rdOut = refract(rdIn, Nback, ior);
+
+      if (length(rdOut) < 0.001) {
+        vec3 tirDir = reflect(rdIn, Nback);
+        return sampleBackground(isWhite) * 0.84 + sampleStudioEnv(tirDir, isWhite) * 0.62;
+      }
+
+      return sampleBackground(isWhite);
+    }
+
+    void main() {
+      vec2 cssFrag = vec2(gl_FragCoord.x / u_dpr, (u_res.y - gl_FragCoord.y) / u_dpr);
+      vec3 col = sampleBackground(u_isWhite);
+
+      float S = 140.0;
+      float persp = 1200.0 / S;
+      float uRefract  = 1.18;
+      float uDepth    = 1.16;
+      float uSpecular = 1.90;
+
+      for (int i = 0; i < 10; i++) {
+        if (i >= u_count) break;
+
+        vec2 elCenter  = u_rects[i].xy;
+        vec2 halfSz    = u_rects[i].zw;
+        float cornerPx = min(u_props[i].x, min(halfSz.x, halfSz.y));
+        float press    = u_props[i].y;
+        float role     = u_props[i].z; // 0 = card/badge, 1 = recessed track, 2 = pill
+        float thickMul = u_props[i].w;
+
+        vec2 rel = cssFrag - elCenter;
+        if (abs(rel.x) > halfSz.x + 26.0 || abs(rel.y) > halfSz.y + 26.0) continue;
+
+        float scale = 1.0 - 0.03 * press;
+        vec2 effHalfPx = halfSz * scale;
+        float effCornerPx = min(cornerPx * scale, min(effHalfPx.x, effHalfPx.y));
+
+        float minSide = min(effHalfPx.x, effHalfPx.y);
+        float baseThickPx = clamp(minSide * 0.45, 8.0, 20.0) * thickMul;
+        float thickness = ((baseThickPx - 1.8 * press) * uDepth) / S;
+        float cornerR   = effCornerPx / S;
+        float bevelR    = min(thickness * 0.94, min(minSide * 0.50, baseThickPx * 0.90 * uDepth) / S);
+        vec3 halfExt    = vec3(effHalfPx.x / S, effHalfPx.y / S, thickness);
+        float bgZ       = -thickness - (0.38 - 0.08 * press);
+
+        vec3 ro = vec3(0.0, 0.0, persp);
+        vec3 rd = normalize(vec3(rel.x / S, rel.y / S, -persp));
+
+        // 1. Physical drop shadow + clear light transmission + subtle caustic halo
+        {
+          float tShadow = (bgZ - ro.z) / rd.z;
+          vec2 pShadow = ro.xy + rd.xy * tShadow + vec2(0.028, -0.068);
+          vec2 qs = abs(pShadow) - (halfExt.xy - cornerR);
+          float ds = length(max(qs, 0.0)) + min(max(qs.x, qs.y), 0.0) - cornerR;
+
+          float shStrength = u_isWhite > 0.5 ? 0.22 : 0.54;
+          float shadow = smoothstep(0.18, -0.04, ds) * shStrength;
+          float clearTransmit = smoothstep(0.02, -0.15, ds) * 0.62;
+          float causticRing = exp(-pow((ds + 0.035) * 18.0, 2.0)) * (u_isWhite > 0.5 ? 0.18 : 0.24);
+
+          col *= (1.0 - shadow * (1.0 - clearTransmit));
+          col += col * causticRing + (u_isWhite > 0.5 ? vec3(0.05) : vec3(0.055, 0.060, 0.074)) * causticRing;
+        }
+
+        // 2. Sphere-trace front surface of 3D clear liquid glass slab
+        float t = max(0.0, (halfExt.z + 0.16 - ro.z) / rd.z);
+        bool hit = false;
+        vec3 hitPos = vec3(0.0);
+
+        for (int s = 0; s < 28; s++) {
+          vec3 p = ro + rd * t;
+          float d = sdGlassSlab(p, halfExt, cornerR, bevelR);
+          if (d < 0.0008) {
+            hit = true;
+            hitPos = p;
+            break;
+          }
+          t += d;
+          if (t > persp + 1.5) break;
+        }
+
+        if (!hit) continue;
+
+        vec3 N = calcNormal(hitPos, halfExt, cornerR, bevelR);
+        vec3 V = -rd;
+        float NdotV = max(dot(N, V), 0.0);
+
+        float F0 = 0.046;
+        float fresnel = F0 + (1.0 - F0) * pow(1.0 - NdotV, 4.4);
+
+        float baseIOR = 1.0 + 0.45 * uRefract;
+        float disp = 0.044 * uRefract;
+
+        float distR, distG, distB;
+        float colR = traceGlassChannel(hitPos, rd, N, baseIOR - disp, halfExt, cornerR, bevelR, u_isWhite, distR).r;
+        float colG = traceGlassChannel(hitPos, rd, N, baseIOR,        halfExt, cornerR, bevelR, u_isWhite, distG).g;
+        float colB = traceGlassChannel(hitPos, rd, N, baseIOR + disp, halfExt, cornerR, bevelR, u_isWhite, distB).b;
+
+        vec3 refracted = vec3(colR, colG, colB);
+        vec3 absorbCoeff = u_isWhite > 0.5 ? vec3(0.10, 0.07, 0.06) : vec3(0.14, 0.11, 0.10);
+        refracted *= exp(-absorbCoeff * max(0.0, distG - thickness * 1.8));
+
+        // 3. Studio softbox reflections + glossy speculars + prismatic bevel sheen
+        vec3 R = reflect(rd, N);
+        vec3 envRefl = sampleStudioEnv(R, u_isWhite);
+
+        vec3 L1 = normalize(vec3(-0.50, -0.72, 0.60));
+        vec3 L2 = normalize(vec3(0.64, 0.56, 0.52));
+        vec3 H1 = normalize(L1 + V);
+        vec3 H2 = normalize(L2 + V);
+
+        float spec1 = pow(max(dot(N, H1), 0.0), 210.0) * 1.48 + pow(max(dot(N, H1), 0.0), 36.0) * 0.24;
+        float spec2 = pow(max(dot(N, H2), 0.0), 130.0) * 0.78;
+        vec3 specular = vec3(1.0, 0.99, 0.97) * (spec1 + spec2) * (0.54 * uSpecular);
+
+        float edgeCurve = clamp(1.0 - abs(N.z), 0.0, 1.0);
+        vec3 prism = 0.5 + 0.5 * cos(6.2831 * (edgeCurve * 0.65 + vec3(0.0, 0.33, 0.67) + dot(N.xy, vec2(0.75, 0.45))));
+        vec3 rimEdge = mix(vec3(1.0), prism, 0.22) * pow(1.0 - NdotV, 3.5) * (u_isWhite > 0.5 ? 0.20 : 0.26) * uSpecular;
+
+        // Layer depth tinting: card slightly darker clear glass, pill slightly brighter clear lens
+        vec3 bodyLift = u_isWhite > 0.5
+          ? (role > 1.5 ? vec3(0.07) : vec3(0.045, 0.048, 0.056))
+          : (role > 1.5 ? vec3(0.052, 0.056, 0.068) : (role > 0.5 ? vec3(0.016, 0.018, 0.024) : vec3(0.032, 0.036, 0.046)));
+
+        vec3 glassCol = mix(refracted, envRefl, clamp(fresnel * (0.64 + 0.30 * uSpecular), 0.0, 0.88));
+        glassCol += bodyLift + specular + rimEdge;
+
+        float edgeAlpha = smoothstep(0.0, 0.075, NdotV + 0.024);
+        col = mix(col, glassCol, edgeAlpha);
+      }
+
+      col = acesToneMap(col);
+      col += (hash12(gl_FragCoord.xy) - 0.5) / 255.0;
+
+      gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+    }
+  </script>
+
+  <!-- ===================================================================== -->
+  <!-- AUTH INTERACTION & LIVE WEBGL SYNC ENGINE                             -->
+  <!-- ===================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      let authMode = 'claim';   // 'claim' | 'login'
+      let isWhite = false;
+      let passwordVisible = false;
+
+      const toastEl = document.getElementById('toast');
+      let toastTimer = null;
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2100);
+      }
+
+      // Theme Toggle: AMOLED Black <-> Pure White
+      window.toggleTheme = function () {
+        isWhite = !isWhite;
+        document.body.classList.toggle('theme-white', isWhite);
+        document.getElementById('theme-label').textContent = isWhite ? 'Black' : 'White';
+        document.getElementById('theme-dot').style.backgroundColor = isWhite ? '#0e1015' : '#ffffff';
+        showToast(isWhite ? 'White Liquid Glass' : 'AMOLED Black Liquid Glass');
+      };
+
+      // Switch between "Claim Username" and "Log In"
+      window.setAuthMode = function (mode) {
+        authMode = mode;
+        const isClaim = mode === 'claim';
+
+        const tabClaim = document.getElementById('tab-claim');
+        const tabLogin = document.getElementById('tab-login');
+
+        tabClaim.classList.toggle('active-bright', isClaim);
+        tabClaim.classList.toggle('font-semibold', isClaim);
+        tabClaim.classList.toggle('font-medium', !isClaim);
+        tabClaim.classList.toggle('t-main', !isClaim);
+        tabClaim.classList.toggle('text-white/85', !isClaim);
+        tabClaim.setAttribute('aria-selected', isClaim ? 'true' : 'false');
+
+        tabLogin.classList.toggle('active-bright', !isClaim);
+        tabLogin.classList.toggle('font-semibold', !isClaim);
+        tabLogin.classList.toggle('font-medium', isClaim);
+        tabLogin.classList.toggle('t-main', isClaim);
+        tabLogin.classList.toggle('text-white/85', isClaim);
+        tabLogin.setAttribute('aria-selected', !isClaim ? 'true' : 'false');
+
+        document.getElementById('strength-panel').classList.toggle('hidden', !isClaim);
+        document.getElementById('password-hint').textContent = isClaim
+          ? 'Use 8+ chars with alphabets, numbers & symbols. Hashed before leaving your device.'
+          : 'Enter your account password (or legacy PIN). Hashed before leaving your device.';
+        document.getElementById('submit-btn').textContent = isClaim ? 'Claim Permanently' : 'Enter Monogram';
+
+        updateUsernameStatus();
+      };
+
+      // Toggle Password Visibility
+      window.togglePasswordVisibility = function () {
+        passwordVisible = !passwordVisible;
+        const input = document.getElementById('input-password');
+        input.type = passwordVisible ? 'text' : 'password';
+        document.getElementById('eye-icon').innerHTML = passwordVisible
+          ? '<path d="M9.88 9.88a3 3 0 1 0 4.24 4.24" /><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c6.4 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68" /><path d="M6.61 6.61A13.53 13.53 0 0 0 2 12s3.6 7 10 7a9.74 9.74 0 0 0 5.39-1.61" /><line x1="2" y1="2" x2="22" y2="22" />'
+          : '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" /><circle cx="12" cy="12" r="3" />';
+      };
+
+      // Live Username Validation
+      const usernameInput = document.getElementById('input-username');
+      const usernameStatus = document.getElementById('username-status');
+
+      function updateUsernameStatus() {
+        const val = usernameInput.value.trim();
+        if (!val) {
+          usernameStatus.classList.add('hidden');
+          return;
+        }
+        const valid = /^[a-zA-Z0-9._]{3,24}$/.test(val);
+        usernameStatus.classList.remove('hidden');
+        if (valid) {
+          usernameStatus.textContent = authMode === 'claim' ? 'Available' : 'Valid';
+          usernameStatus.style.color = '#10b981';
+        } else {
+          usernameStatus.textContent = 'Invalid';
+          usernameStatus.style.color = '#f43f5e';
+        }
+      }
+
+      usernameInput.addEventListener('input', updateUsernameStatus);
+
+      // Live Password Strength Meter (SVG Icons — Zero Emojis)
+      const CIRCLE_SVG = '<circle cx="12" cy="12" r="8" />';
+      const CHECK_SVG  = '<circle cx="12" cy="12" r="9" /><path d="m9 12 2 2 4-4" />';
+
+      const passwordInput = document.getElementById('input-password');
+
+      function evaluatePassword(val) {
+        const checks = [
+          ['chip-len', val.length >= 8],
+          ['chip-low', /[a-z]/.test(val)],
+          ['chip-upp', /[A-Z]/.test(val)],
+          ['chip-num', /[0-9]/.test(val)],
+          ['chip-sym', /[^A-Za-z0-9]/.test(val)]
+        ];
+
+        let metCount = 0;
+        checks.forEach(([id, ok]) => {
+          if (ok) metCount++;
+          const chip = document.getElementById(id);
+          if (!chip) return;
+          chip.classList.toggle('met', ok);
+          const svg = chip.querySelector('.chip-icon');
+          if (svg) svg.innerHTML = ok ? CHECK_SVG : CIRCLE_SVG;
+        });
+
+        const bars = metCount === 0 ? 0 : Math.min(4, Math.max(1, metCount - 1));
+        const colors = ['#ef4444', '#f59e0b', '#eab308', '#10b981'];
+        const labels = ['', 'Weak', 'Fair', 'Strong', 'Vault'];
+        const activeColor = bars > 0 ? colors[bars - 1] : '';
+
+        for (let i = 0; i < 4; i++) {
+          const seg = document.getElementById(`seg-${i}`);
+          if (seg) seg.style.background = i < bars ? activeColor : '';
+        }
+
+        const lbl = document.getElementById('strength-label');
+        lbl.textContent = labels[bars];
+        lbl.style.color = activeColor || '';
+
+        return metCount;
+      }
+
+      passwordInput.addEventListener('input', (e) => evaluatePassword(e.target.value));
+
+      // Client-side SHA-256 Digest Helper
+      async function hashSecret(secret) {
+        try {
+          if (window.crypto && window.crypto.subtle) {
+            const buf = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(secret));
+            return Array.from(new Uint8Array(buf)).slice(0, 4).map((b) => b.toString(16).padStart(2, '0')).join('');
+          }
+        } catch (err) {
+          // Fallback hash prefix if subtle crypto is restricted
+        }
+        return '9f4a2c1e';
+      }
+
+      // Form Submission
+      document.getElementById('auth-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const handle = usernameInput.value.trim().replace(/^@+/, '');
+        const pass = passwordInput.value;
+
+        if (!/^[a-zA-Z0-9._]{3,24}$/.test(handle)) {
+          showToast('Use 3–24 letters, numbers, _ or .');
+          usernameInput.focus();
+          return;
+        }
+
+        if (authMode === 'claim') {
+          if (pass.length < 8) {
+            showToast('Password must be at least 8 characters');
+            passwordInput.focus();
+            return;
+          }
+          const digest = await hashSecret(pass);
+          showToast(`Claimed @${handle} • Key #${digest}`);
+        } else {
+          if (!pass) {
+            showToast('Enter your password or legacy PIN');
+            passwordInput.focus();
+            return;
+          }
+          const digest = await hashSecret(pass);
+          showToast(`Entering Monogram as @${handle} (#${digest})`);
+        }
+      });
+
+      // Press State Tracking for Tactile 3D Liquid Compression
+      const pressedMap = new WeakMap();
+      document.addEventListener('pointerdown', (e) => {
+        const el = e.target.closest('.lg-card, .lg-badge, .lg-pill');
+        if (el) pressedMap.set(el, 1.0);
+      });
+      const clearPressed = () => {
+        document.querySelectorAll('.lg-card, .lg-badge, .lg-pill').forEach((el) => {
+          if (pressedMap.has(el)) pressedMap.set(el, 0.0);
+        });
+      };
+      document.addEventListener('pointerup', clearPressed);
+      document.addEventListener('pointercancel', clearPressed);
+
+      // WebGL 3D Clear Liquid Glass Engine
+      function startWebGL() {
+        const canvas = document.getElementById('bg-gl');
+        let gl = null;
+        try {
+          gl = canvas.getContext('webgl', { antialias: true, alpha: false, powerPreference: 'high-performance' });
+        } catch (err) {
+          gl = null;
+        }
+
+        if (!gl) {
+          document.body.classList.add('no-webgl');
+          return;
+        }
+
+        const compile = (type, src) => {
+          const sh = gl.createShader(type);
+          gl.shaderSource(sh, src);
+          gl.compileShader(sh);
+          if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+            console.error(gl.getShaderInfoLog(sh));
+            return null;
+          }
+          return sh;
+        };
+
+        const vs = compile(gl.VERTEX_SHADER, document.getElementById('bg-vs').textContent);
+        const fs = compile(gl.FRAGMENT_SHADER, document.getElementById('bg-fs').textContent);
+        if (!vs || !fs) {
+          document.body.classList.add('no-webgl');
+          return;
+        }
+
+        const prog = gl.createProgram();
+        gl.attachShader(prog, vs);
+        gl.attachShader(prog, fs);
+        gl.linkProgram(prog);
+        if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+          document.body.classList.add('no-webgl');
+          return;
+        }
+        gl.useProgram(prog);
+
+        const quad = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, quad);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
+        const aPos = gl.getAttribLocation(prog, 'a_pos');
+        gl.enableVertexAttribArray(aPos);
+        gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+
+        const uRes     = gl.getUniformLocation(prog, 'u_res');
+        const uDpr     = gl.getUniformLocation(prog, 'u_dpr');
+        const uIsWhite = gl.getUniformLocation(prog, 'u_isWhite');
+        const uCount   = gl.getUniformLocation(prog, 'u_count');
+        const uRects   = gl.getUniformLocation(prog, 'u_rects');
+        const uProps   = gl.getUniformLocation(prog, 'u_props');
+
+        const MAX_GLASS = 10;
+        const rectData = new Float32Array(MAX_GLASS * 4);
+        const propData = new Float32Array(MAX_GLASS * 4);
+        const smoothPress = new WeakMap();
+
+        let dpr = Math.min(window.devicePixelRatio || 1, 2);
+        function handleResize() {
+          dpr = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = Math.floor(window.innerWidth * dpr);
+          canvas.height = Math.floor(window.innerHeight * dpr);
+          gl.viewport(0, 0, canvas.width, canvas.height);
+        }
+        window.addEventListener('resize', handleResize);
+        handleResize();
+
+        let lastTime = performance.now();
+
+        function animate(now) {
+          const dt = Math.min(0.05, (now - lastTime) * 0.001);
+          lastTime = now;
+
+          // Render order: card & badge first, then track, then glass pills on top
+          const nodes = document.querySelectorAll('.lg-badge, .lg-card, .lg-track, .lg-pill:not(.active-bright)');
+          let count = 0;
+
+          for (let i = 0; i < nodes.length && count < MAX_GLASS; i++) {
+            const el = nodes[i];
+            if (el.offsetParent === null) continue;
+            const r = el.getBoundingClientRect();
+            if (r.width < 10 || r.height < 10) continue;
+
+            const cs = window.getComputedStyle(el);
+            const radius = parseFloat(cs.borderTopLeftRadius) || 20;
+
+            const targetP = pressedMap.get(el) || 0.0;
+            const prevP = smoothPress.get(el) || 0.0;
+            const curP = prevP + (targetP - prevP) * Math.min(1.0, dt * 16.0);
+            smoothPress.set(el, curP);
+
+            const isCard  = el.classList.contains('lg-card');
+            const isTrack = el.classList.contains('lg-track');
+            const isPill  = el.classList.contains('lg-pill');
+
+            const role = isPill ? 2.0 : (isTrack ? 1.0 : 0.0);
+            const thickMul = isCard ? 1.18 : (isTrack ? 0.85 : 1.0);
+
+            const base = count * 4;
+            rectData[base]     = r.left + r.width * 0.5;
+            rectData[base + 1] = r.top + r.height * 0.5;
+            rectData[base + 2] = r.width * 0.5;
+            rectData[base + 3] = r.height * 0.5;
+
+            propData[base]     = radius;
+            propData[base + 1] = curP;
+            propData[base + 2] = role;
+            propData[base + 3] = thickMul;
+            count++;
+          }
+
+          gl.uniform2f(uRes, canvas.width, canvas.height);
+          gl.uniform1f(uDpr, dpr);
+          gl.uniform1f(uIsWhite, isWhite ? 1.0 : 0.0);
+          gl.uniform1i(uCount, count);
+          gl.uniform4fv(uRects, rectData);
+          gl.uniform4fv(uProps, propData);
+
+          gl.drawArrays(gl.TRIANGLES, 0, 6);
+          requestAnimationFrame(animate);
+        }
+
+        requestAnimationFrame(animate);
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', startWebGL);
+      } else {
+        startWebGL();
+      }
+    })();
+  </script>
+</body>
+</html>
+```

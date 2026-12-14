@@ -1,0 +1,1706 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Monogram — Home, Notifications & Chat (AMOLED & White)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #000000;
+      color: #ffffff;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: background-color 0.28s ease, color 0.28s ease;
+    }
+
+    body.theme-white {
+      background-color: #f4f5f8;
+      color: #0e1015;
+    }
+
+    .font-mono-ui {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Fullscreen WebGL 3D Clear Liquid Glass Renderer */
+    #bg-gl {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Main Home Shell */
+    .app-shell {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 480px;
+      height: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: opacity 0.22s ease, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .app-shell.behind {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.985);
+    }
+
+    /* 3D Clear Liquid Glass Geometry Shells (raytraced live in 3D by WebGL) */
+    .lg-card {
+      position: relative;
+      background: transparent;
+      border-radius: 26px;
+      overflow: hidden;
+    }
+
+    .lg-pill {
+      position: relative;
+      background: transparent;
+      border: none;
+      border-radius: 9999px;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+    }
+
+    .lg-pill:active {
+      transform: scale(0.95);
+    }
+
+    .lg-input {
+      background: transparent;
+      border: none;
+      outline: none;
+    }
+
+    /* Adaptive AMOLED Black & Pure White Typography & Contrast Tokens */
+    .t-primary { color: #ffffff; }
+    .t-secondary { color: rgba(255, 255, 255, 0.62); }
+    .t-muted { color: rgba(255, 255, 255, 0.45); }
+    .b-subtle { border-color: rgba(255, 255, 255, 0.14); }
+    .s-tint { background-color: rgba(255, 255, 255, 0.07); }
+
+    body.theme-white .t-primary { color: #0e1015; }
+    body.theme-white .t-secondary { color: rgba(14, 16, 21, 0.62); }
+    body.theme-white .t-muted { color: rgba(14, 16, 21, 0.46); }
+    body.theme-white .b-subtle { border-color: rgba(14, 16, 21, 0.12); }
+    body.theme-white .s-tint { background-color: rgba(14, 16, 21, 0.06); }
+
+    body:not(.theme-white) .lg-card *,
+    body:not(.theme-white) .lg-header * {
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.55);
+    }
+
+    body.theme-white .lg-card *,
+    body.theme-white .lg-header * {
+      text-shadow: 0 1px 4px rgba(255, 255, 255, 0.65);
+    }
+
+    /* High-contrast active pills & sent chat bubbles */
+    .lg-pill.active-bright {
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.98) 0%, rgba(238, 240, 248, 0.94) 100%);
+      color: #09080f !important;
+      text-shadow: none !important;
+      box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, 1), 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    body.theme-white .lg-pill.active-bright {
+      background: linear-gradient(155deg, #161822 0%, #090a0f 100%);
+      color: #ffffff !important;
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.25), 0 8px 22px rgba(14, 16, 21, 0.22);
+    }
+
+    .lg-pill.active-bright * {
+      text-shadow: none !important;
+    }
+
+    body.theme-white .story-badge {
+      background-color: #0e1015 !important;
+      color: #ffffff !important;
+    }
+
+    /* Sticky Header Gradient Scrim */
+    .lg-header {
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.48) 70%, rgba(0, 0, 0, 0.0) 100%);
+      flex-shrink: 0;
+    }
+
+    body.theme-white .lg-header {
+      background: linear-gradient(180deg, rgba(244, 245, 248, 0.92) 0%, rgba(244, 245, 248, 0.55) 70%, rgba(244, 245, 248, 0.0) 100%);
+    }
+
+    /* Fallback Glass Styling if WebGL is unavailable */
+    .no-webgl .lg-card,
+    .no-webgl .lg-pill:not(.active-bright),
+    .no-webgl .lg-input {
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.02));
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.3), 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    body.theme-white.no-webgl .lg-card,
+    body.theme-white.no-webgl .lg-pill:not(.active-bright),
+    body.theme-white.no-webgl .lg-input {
+      border: 1px solid rgba(14, 16, 21, 0.14);
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.35));
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.9), 0 10px 26px rgba(14, 16, 21, 0.1);
+    }
+
+    /* Stacked Sub-Screens */
+    .modal-sheet {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(16px) scale(0.985);
+      transition: opacity 0.22s ease, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .modal-sheet.open {
+      pointer-events: auto;
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-inner {
+      width: 100%;
+      max-width: 480px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translate(-50%, -22px);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 95;
+      padding: 10px 18px;
+      border-radius: 9999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #ffffff;
+      background: rgba(12, 12, 16, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.6);
+      transition: opacity 0.22s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      white-space: nowrap;
+    }
+
+    body.theme-white #toast {
+      color: #0e1015;
+      background: rgba(255, 255, 255, 0.95);
+      border-color: rgba(14, 16, 21, 0.14);
+      box-shadow: 0 12px 28px rgba(14, 16, 21, 0.16);
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .art-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+  </style>
+</head>
+<body class="antialiased">
+
+  <canvas id="bg-gl"></canvas>
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN SCREEN: HOME FEED                                                -->
+  <!-- ===================================================================== -->
+  <main id="view-home" class="app-shell" aria-label="Home Feed">
+    <header class="lg-header flex items-center justify-between px-4 py-3.5">
+      <div class="flex items-center gap-2">
+        <h1 class="text-[21px] font-semibold tracking-tight t-primary">Monogram</h1>
+        <button id="feed-mode-btn" class="lg-pill px-3 py-1.5 text-[11.5px] font-mono-ui t-primary flex items-center gap-1" type="button">
+          <span id="feed-mode-label">Following</span>
+          <svg class="w-3.5 h-3.5 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" /></svg>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <!-- AMOLED Black / Pure White Toggle Pill -->
+        <button class="theme-toggle-btn lg-pill px-3 h-9 flex items-center gap-1.5 text-[11px] font-mono-ui font-medium t-primary" onclick="toggleTheme()" aria-label="Switch AMOLED Black and White theme" type="button">
+          <svg class="theme-icon-sun hidden w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" /></svg>
+          <svg class="theme-icon-moon w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z" /></svg>
+          <span class="theme-label-text">AMOLED</span>
+        </button>
+
+        <!-- Notifications / Activity Icon -->
+        <button class="lg-pill relative w-9 h-9 flex items-center justify-center t-primary" onclick="openModal('modal-activity')" aria-label="Notifications" type="button">
+          <svg class="w-[19px] h-[19px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20.4c-.3 0-.6-.1-.85-.3C6.8 16.55 3.5 13.6 3.5 9.45 3.5 6.55 5.75 4.3 8.55 4.3c1.55 0 2.95.75 3.45 1.95.5-1.2 1.9-1.95 3.45-1.95 2.8 0 5.05 2.25 5.05 5.15 0 4.15-3.3 7.1-7.65 10.65-.25.2-.55.3-.85.3Z" />
+          </svg>
+          <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#ff3b5c]"></span>
+        </button>
+
+        <!-- Chat / Messages Icon -->
+        <button class="lg-pill w-9 h-9 flex items-center justify-center t-primary" onclick="openModal('modal-messages')" aria-label="Messages" type="button">
+          <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21.2 3.4a.8.8 0 0 0-.92-.16L3.4 10.6a.8.8 0 0 0 .06 1.48l6.34 2.12 2.12 6.34a.8.8 0 0 0 1.48.06l7.36-16.88a.8.8 0 0 0-.16-.92Z" />
+            <path d="M9.8 14.2 15.5 8.5" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="flex-1 overflow-y-auto px-3.5 pt-1.5 pb-8 flex flex-col gap-3.5 no-scrollbar">
+      <!-- Stories Liquid Glass Card (Opens Dedicated Story Viewer) -->
+      <div id="home-stories-card" class="lg-card px-4 py-3.5 cursor-pointer" onclick="openStory(0)">
+        <div class="flex items-center gap-4 overflow-x-auto no-scrollbar">
+          <button class="flex flex-col items-center gap-1.5 bg-transparent border-none p-0 cursor-pointer shrink-0" onclick="event.stopPropagation(); openStory(0)" type="button">
+            <div class="relative w-[54px] h-[54px] rounded-full s-tint border b-subtle flex items-center justify-center text-lg font-medium t-primary">
+              <span>C</span>
+              <span class="story-badge absolute -bottom-0.5 -right-0.5 w-5 h-5 rounded-full bg-white text-black flex items-center justify-center text-sm font-bold shadow-md">+</span>
+            </div>
+            <span class="text-[11px] font-mono-ui t-secondary">Your Story</span>
+          </button>
+
+          <button class="flex flex-col items-center gap-1.5 bg-transparent border-none p-0 cursor-pointer shrink-0" onclick="event.stopPropagation(); openStory(1)" type="button">
+            <div class="w-[54px] h-[54px] rounded-full p-[2px] border border-[#ff6b35]">
+              <img data-art="sunset" alt="@darshanprabhut" class="w-full h-full rounded-full object-cover" />
+            </div>
+            <span class="text-[11px] font-mono-ui t-secondary">darshan</span>
+          </button>
+
+          <button class="flex flex-col items-center gap-1.5 bg-transparent border-none p-0 cursor-pointer shrink-0" onclick="event.stopPropagation(); openStory(2)" type="button">
+            <div class="w-[54px] h-[54px] rounded-full p-[2px] border b-subtle">
+              <img data-art="chandana" alt="@chandana" class="w-full h-full rounded-full object-cover" />
+            </div>
+            <span class="text-[11px] font-mono-ui t-secondary">chandana</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Post 1: @darshanprabhut -->
+      <article class="lg-card p-3.5 flex flex-col">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2.5 cursor-pointer" onclick="openChat('darshanprabhut')">
+            <div class="w-9 h-9 rounded-full overflow-hidden border b-subtle shrink-0">
+              <img data-art="sunset" alt="@darshanprabhut" class="art-img" />
+            </div>
+            <div>
+              <div class="text-[14px] font-semibold t-primary leading-tight">@darshanprabhut</div>
+              <div class="text-[11px] font-mono-ui t-muted">12h</div>
+            </div>
+          </div>
+          <button class="w-8 h-8 flex items-center justify-center t-secondary bg-transparent border-none cursor-pointer" onclick="showToast('Post link copied')" aria-label="Post options" type="button">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+              <circle cx="6" cy="12" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="18" cy="12" r="1.6" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="w-full aspect-[4/4.35] rounded-[20px] overflow-hidden border b-subtle">
+          <img data-art="sunset" alt="Golden valley sunset" class="art-img" />
+        </div>
+
+        <div class="flex items-center justify-between pt-3 px-0.5">
+          <div class="flex items-center gap-4">
+            <button class="flex items-center gap-1.5 bg-transparent border-none p-0 cursor-pointer t-primary" onclick="togglePostLike()" type="button">
+              <svg id="post1-like-icon" class="w-[21px] h-[21px] transition-transform duration-200" viewBox="0 0 24 24" fill="#ff3b5c" stroke="#ff3b5c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 20.4c-.3 0-.6-.1-.85-.3C6.8 16.55 3.5 13.6 3.5 9.45 3.5 6.55 5.75 4.3 8.55 4.3c1.55 0 2.95.75 3.45 1.95.5-1.2 1.9-1.95 3.45-1.95 2.8 0 5.05 2.25 5.05 5.15 0 4.15-3.3 7.1-7.65 10.65-.25.2-.55.3-.85.3Z" />
+              </svg>
+              <span id="post1-like-count" class="text-[13px] font-mono-ui t-primary">1</span>
+            </button>
+
+            <button class="flex items-center gap-1.5 bg-transparent border-none p-0 cursor-pointer t-primary" onclick="openModal('modal-comments')" type="button">
+              <svg class="w-[20px] h-[20px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20.5 11.8c0 4.58-3.8 8.2-8.5 8.2-1.28 0-2.49-.27-3.58-.75L3.5 20.5l1.25-3.8A7.94 7.94 0 0 1 3.5 11.8c0-4.58 3.8-8.3 8.5-8.3s8.5 3.72 8.5 8.3Z" />
+              </svg>
+              <span id="post1-comment-count" class="text-[13px] font-mono-ui t-secondary">0</span>
+            </button>
+
+            <button class="bg-transparent border-none p-0 cursor-pointer t-primary" onclick="openModal('modal-messages')" aria-label="Share post" type="button">
+              <svg class="w-[20px] h-[20px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21.2 3.4a.8.8 0 0 0-.92-.16L3.4 10.6a.8.8 0 0 0 .06 1.48l6.34 2.12 2.12 6.34a.8.8 0 0 0 1.48.06l7.36-16.88a.8.8 0 0 0-.16-.92Z" />
+                <path d="M9.8 14.2 15.5 8.5" />
+              </svg>
+            </button>
+          </div>
+
+          <button class="bg-transparent border-none p-0 cursor-pointer t-primary" onclick="togglePostSave()" aria-label="Bookmark" type="button">
+            <svg id="post1-save-icon" class="w-[20px] h-[20px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6.5 4.5A2.5 2.5 0 0 1 9 2h6a2.5 2.5 0 0 1 2.5 2.5v16.3a.7.7 0 0 1-1.12.56L12 18l-4.38 3.36a.7.7 0 0 1-1.12-.56V4.5Z" />
+            </svg>
+          </button>
+        </div>
+      </article>
+
+      <!-- Post 2: @chowhan_max -->
+      <article class="lg-card p-3.5 flex flex-col">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-full s-tint border b-subtle flex items-center justify-center text-sm font-semibold t-primary">C</div>
+            <div>
+              <div class="text-[14px] font-semibold t-primary leading-tight">@chowhan_max</div>
+              <div class="text-[11px] font-mono-ui t-muted">15h</div>
+            </div>
+          </div>
+          <button class="w-8 h-8 flex items-center justify-center t-secondary bg-transparent border-none cursor-pointer" onclick="showToast('Post link copied')" aria-label="Post options" type="button">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+              <circle cx="6" cy="12" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="18" cy="12" r="1.6" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="relative w-full aspect-[16/10] rounded-[20px] overflow-hidden border b-subtle">
+          <img data-art="archRoom" alt="Minimal architectural room" class="art-img" />
+          <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-black/65 border border-white/20 text-[11px] font-mono-ui text-white">▶ 00:00 / 00:08</span>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- STORY VIEWER SUB-SCREEN (OPENS WHEN TAPPING STORIES SECTION)          -->
+  <!-- ===================================================================== -->
+  <section id="modal-story" class="modal-sheet" aria-hidden="true" aria-label="Story Viewer">
+    <div class="modal-inner relative bg-black">
+      <img id="story-media-img" data-art="sunset" alt="Story frame" class="absolute inset-0 w-full h-full object-cover" />
+      <div class="absolute inset-0 bg-gradient-to-b from-black/65 via-transparent to-black/75 pointer-events-none"></div>
+
+      <!-- Segmented Progress Bars -->
+      <div class="relative z-10 px-3.5 pt-3 flex items-center gap-1.5">
+        <div class="flex-1 h-1 rounded-full bg-white/30 overflow-hidden"><div id="story-bar-0" class="h-full bg-white transition-all duration-200" style="width: 100%"></div></div>
+        <div class="flex-1 h-1 rounded-full bg-white/30 overflow-hidden"><div id="story-bar-1" class="h-full bg-white transition-all duration-200" style="width: 0%"></div></div>
+        <div class="flex-1 h-1 rounded-full bg-white/30 overflow-hidden"><div id="story-bar-2" class="h-full bg-white transition-all duration-200" style="width: 0%"></div></div>
+      </div>
+
+      <!-- Story Header -->
+      <header class="relative z-10 flex items-center justify-between px-4 py-3">
+        <div class="flex items-center gap-2.5">
+          <img id="story-avatar-img" data-art="sunset" alt="Story author" class="w-9 h-9 rounded-full object-cover border border-white/30" />
+          <div>
+            <div id="story-author-handle" class="text-[14px] font-semibold text-white leading-tight">@chowhan_max</div>
+            <div id="story-time-label" class="text-[11px] font-mono-ui text-white/70">2h ago</div>
+          </div>
+        </div>
+        <button class="w-9 h-9 rounded-full bg-black/45 border border-white/20 flex items-center justify-center text-white cursor-pointer" onclick="closeTopModal()" aria-label="Close story" type="button">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
+        </button>
+      </header>
+
+      <!-- Tap Zones for Next / Previous Story -->
+      <div class="relative z-10 flex-1 grid grid-cols-2">
+        <div class="cursor-pointer" onclick="stepStory(-1)"></div>
+        <div class="cursor-pointer" onclick="stepStory(1)"></div>
+      </div>
+
+      <!-- Story Caption & Quick Reply Bar -->
+      <div class="relative z-10 px-4 pb-5 flex flex-col gap-3">
+        <div id="story-caption-text" class="text-[13.5px] text-white/95 font-medium px-1">Evening light study on Monogram</div>
+        <form id="story-reply-form" class="flex items-center gap-2.5">
+          <input id="story-reply-input" type="text" class="flex-1 h-[44px] px-4 rounded-full bg-black/50 border border-white/25 text-[13.5px] text-white placeholder-white/65 outline-none" placeholder="Reply to story..." autocomplete="off" />
+          <button class="w-10 h-10 rounded-full bg-black/50 border border-white/25 flex items-center justify-center text-white cursor-pointer shrink-0" onclick="showToast('Liked story')" type="button" aria-label="Like story">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20.4c-.3 0-.6-.1-.85-.3C6.8 16.55 3.5 13.6 3.5 9.45 3.5 6.55 5.75 4.3 8.55 4.3c1.55 0 2.95.75 3.45 1.95.5-1.2 1.9-1.95 3.45-1.95 2.8 0 5.05 2.25 5.05 5.15 0 4.15-3.3 7.1-7.65 10.65-.25.2-.55.3-.85.3Z" /></svg>
+          </button>
+          <button class="w-10 h-10 rounded-full bg-white text-black flex items-center justify-center border-none cursor-pointer shrink-0" type="submit" aria-label="Send story reply">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.2 3.4a.8.8 0 0 0-.92-.16L3.4 10.6a.8.8 0 0 0 .06 1.48l6.34 2.12 2.12 6.34a.8.8 0 0 0 1.48.06l7.36-16.88a.8.8 0 0 0-.16-.92Z" /><path d="M9.8 14.2 15.5 8.5" /></svg>
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- HOME SUB-SCREEN 1: POST COMMENTS                                      -->
+  <!-- ===================================================================== -->
+  <section id="modal-comments" class="modal-sheet" aria-hidden="true" aria-label="Comments">
+    <div class="modal-inner">
+      <header class="lg-header flex items-center gap-3 px-4 py-3.5">
+        <button class="lg-pill w-9 h-9 flex items-center justify-center t-primary" onclick="closeTopModal()" aria-label="Back" type="button">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5" /><path d="m12 19-7-7 7-7" /></svg>
+        </button>
+        <h2 class="text-[18px] font-semibold tracking-tight t-primary">Comments</h2>
+      </header>
+
+      <div id="comments-list" class="flex-1 overflow-y-auto px-3.5 pt-2 pb-4 flex flex-col gap-2.5 no-scrollbar">
+        <div id="comments-empty" class="lg-card p-6 text-center">
+          <div class="text-[14px] font-semibold t-primary">No comments yet</div>
+          <div class="text-[12px] font-mono-ui t-secondary mt-1">Start the conversation on @darshanprabhut's post</div>
+        </div>
+      </div>
+
+      <form id="comment-form" class="px-3.5 py-3 flex items-center gap-2.5">
+        <input id="comment-input" type="text" class="lg-input flex-1 h-[44px] px-4 rounded-full text-[13.5px] t-primary" placeholder="Add a comment as @chowhan_max..." autocomplete="off" />
+        <button class="lg-pill active-bright px-4 h-[44px] text-[13px] font-semibold shrink-0" type="submit">Post</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SUB-SCREEN 2: NOTIFICATIONS / ACTIVITY                                -->
+  <!-- ===================================================================== -->
+  <section id="modal-activity" class="modal-sheet" aria-hidden="true" aria-label="Notifications">
+    <div class="modal-inner">
+      <header class="lg-header flex items-center justify-between px-4 py-3.5">
+        <div class="flex items-center gap-3">
+          <button class="lg-pill w-9 h-9 flex items-center justify-center t-primary" onclick="closeTopModal()" aria-label="Back" type="button">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5" /><path d="m12 19-7-7 7-7" /></svg>
+          </button>
+          <h2 class="text-[18px] font-semibold tracking-tight t-primary">Activity</h2>
+        </div>
+        <button class="theme-toggle-btn lg-pill px-3 h-8 flex items-center gap-1.5 text-[11px] font-mono-ui font-medium t-primary" onclick="toggleTheme()" type="button">
+          <span class="theme-label-text">AMOLED</span>
+        </button>
+      </header>
+
+      <div class="flex-1 overflow-y-auto px-3.5 pt-2 pb-8 flex flex-col gap-3 no-scrollbar">
+        <div class="lg-card px-4 py-3.5 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3.5 min-w-0">
+            <div class="w-9 h-9 rounded-full s-tint border b-subtle flex items-center justify-center t-primary shrink-0">
+              <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 22a2.2 2.2 0 0 0 2.15-1.75h-4.3A2.2 2.2 0 0 0 12 22Zm6.5-6v-4.8c0-3.2-1.85-5.85-4.95-6.55V4a1.55 1.55 0 0 0-3.1 0v.65C7.35 5.35 5.5 8 5.5 11.2V16l-1.6 1.6a.75.75 0 0 0 .53 1.28h15.14a.75.75 0 0 0 .53-1.28L18.5 16Z" />
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <div class="text-[13.5px] font-semibold t-primary">Turn on push notifications</div>
+              <div class="text-[11.5px] t-secondary truncate">Get instant alerts when someone likes, comments, or follows you.</div>
+            </div>
+          </div>
+          <button class="lg-pill active-bright px-4 py-2 text-[12.5px] font-semibold shrink-0" onclick="togglePushEnable(this)" type="button">Enable</button>
+        </div>
+
+        <div class="lg-card px-3.5 py-3 flex items-center justify-between gap-3 cursor-pointer" onclick="closeAllModals()">
+          <div class="flex items-center gap-3.5 min-w-0">
+            <div class="relative w-11 h-11 shrink-0">
+              <img data-art="sunset" alt="@darshanprabhut" class="w-11 h-11 rounded-full object-cover border b-subtle" />
+              <span class="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-[#ff3b5c] flex items-center justify-center text-white shadow">
+                <svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 20.4c-.3 0-.6-.1-.85-.3C6.8 16.55 3.5 13.6 3.5 9.45 3.5 6.55 5.75 4.3 8.55 4.3c1.55 0 2.95.75 3.45 1.95.5-1.2 1.9-1.95 3.45-1.95 2.8 0 5.05 2.25 5.05 5.15 0 4.15-3.3 7.1-7.65 10.65-.25.2-.55.3-.85.3Z" /></svg>
+              </span>
+            </div>
+            <div class="min-w-0">
+              <div class="text-[13.5px] font-medium t-primary truncate">@darshanprabhut liked your post</div>
+              <div class="text-[11.5px] font-mono-ui t-muted">12h</div>
+            </div>
+          </div>
+          <img data-art="archRoom" alt="Post thumbnail" class="w-10 h-10 rounded-xl object-cover border b-subtle shrink-0" />
+        </div>
+
+        <div class="lg-card px-3.5 py-3 flex items-center justify-between gap-3 cursor-pointer" onclick="openChat('chandana')">
+          <div class="flex items-center gap-3.5 min-w-0">
+            <div class="relative w-11 h-11 shrink-0">
+              <img data-art="chandana" alt="@chandana" class="w-11 h-11 rounded-full object-cover border b-subtle" />
+              <span class="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-[#3b82f6] flex items-center justify-center text-white shadow">
+                <svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 11.8c0 4.58-3.8 8.2-8.5 8.2-1.28 0-2.49-.27-3.58-.75L3.5 20.5l1.25-3.8A7.94 7.94 0 0 1 3.5 11.8c0-4.58 3.8-8.3 8.5-8.3s8.5 3.72 8.5 8.3Z" /></svg>
+              </span>
+            </div>
+            <div class="min-w-0">
+              <div class="text-[13.5px] font-medium t-primary truncate">@chandana mentioned you in a post</div>
+              <div class="text-[11.5px] font-mono-ui t-muted">14h</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg-card px-3.5 py-3 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3.5 min-w-0">
+            <div class="relative w-11 h-11 shrink-0">
+              <img data-art="sunset" alt="@darshanprabhut" class="w-11 h-11 rounded-full object-cover border b-subtle" />
+              <span class="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-white text-black flex items-center justify-center shadow">
+                <svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14" /><path d="M5 12h14" /></svg>
+              </span>
+            </div>
+            <div class="min-w-0">
+              <div class="text-[13.5px] font-medium t-primary truncate">@darshanprabhut started following you</div>
+              <div class="text-[11.5px] font-mono-ui t-muted">15h</div>
+            </div>
+          </div>
+          <button class="lg-pill active-bright px-3.5 py-1.5 text-[12px] font-semibold shrink-0" onclick="toggleFollowBack(this)" type="button">Following</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SUB-SCREEN 3: MESSAGES INBOX                                          -->
+  <!-- ===================================================================== -->
+  <section id="modal-messages" class="modal-sheet" aria-hidden="true" aria-label="Messages">
+    <div class="modal-inner">
+      <header class="lg-header flex items-center justify-between px-4 py-3.5">
+        <div class="flex items-center gap-3">
+          <button class="lg-pill w-9 h-9 flex items-center justify-center t-primary" onclick="closeTopModal()" aria-label="Back" type="button">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5" /><path d="m12 19-7-7 7-7" /></svg>
+          </button>
+          <h2 class="text-[18px] font-semibold tracking-tight t-primary">Messages</h2>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <button class="theme-toggle-btn lg-pill px-3 h-8 flex items-center gap-1.5 text-[11px] font-mono-ui font-medium t-primary" onclick="toggleTheme()" type="button">
+            <span class="theme-label-text">AMOLED</span>
+          </button>
+          <button class="lg-pill w-9 h-9 flex items-center justify-center t-primary" onclick="openModal('modal-new-chat')" aria-label="New message" type="button">
+            <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18.375 2.625a2.121 2.121 0 1 1 3 3L12.5 14.5l-4 1 1-4 8.875-8.875Z" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="flex-1 overflow-y-auto px-4 pt-3 pb-8 flex flex-col gap-4 no-scrollbar">
+        <!-- Your Note Strip -->
+        <div class="flex items-center gap-4 pb-3 border-b b-subtle">
+          <button class="relative flex flex-col items-center gap-1.5 bg-transparent border-none p-0 cursor-pointer pt-6" onclick="cycleNote()" type="button">
+            <span id="your-note-bubble" class="lg-pill absolute top-0 left-1/2 -translate-x-1/2 px-3 py-1 text-[10.5px] font-mono-ui t-primary whitespace-nowrap leading-tight">
+              Leave a note...
+            </span>
+            <div class="relative w-[60px] h-[60px] rounded-full s-tint border b-subtle flex items-center justify-center text-xl font-medium t-primary">
+              <span>C</span>
+              <span class="story-badge absolute -bottom-0.5 -right-0.5 w-5 h-5 rounded-full bg-white text-black flex items-center justify-center text-sm font-bold shadow-md">+</span>
+            </div>
+            <span class="text-[11px] font-mono-ui t-secondary">Your Note</span>
+          </button>
+        </div>
+
+        <!-- Filter Pills: All | Direct | Groups -->
+        <div class="flex items-center gap-2">
+          <button class="msg-filter lg-pill active-bright px-4 py-1.5 text-[12.5px] font-medium" data-mfilter="all" type="button">All</button>
+          <button class="msg-filter lg-pill px-4 py-1.5 text-[12.5px] t-primary" data-mfilter="direct" type="button">Direct</button>
+          <button class="msg-filter lg-pill px-4 py-1.5 text-[12.5px] t-primary" data-mfilter="groups" type="button">Groups</button>
+        </div>
+
+        <!-- Conversation Cards -->
+        <div class="flex flex-col gap-3">
+          <button class="msg-thread lg-card w-full p-3.5 flex items-center justify-between text-left border-none cursor-pointer" data-kind="direct" onclick="openChat('darshanprabhut')" type="button">
+            <div class="flex items-center gap-3.5 min-w-0">
+              <img data-art="sunset" alt="@darshanprabhut" class="w-11 h-11 rounded-full object-cover border b-subtle shrink-0" />
+              <div class="min-w-0">
+                <div class="text-[14.5px] font-semibold t-primary truncate">@darshanprabhut</div>
+                <div id="inbox-preview-darshan" class="text-[12px] t-secondary truncate">hello</div>
+              </div>
+            </div>
+            <span class="text-[11.5px] font-mono-ui t-muted shrink-0 pl-3">2h</span>
+          </button>
+
+          <button class="msg-thread lg-card w-full p-3.5 flex items-center justify-between text-left border-none cursor-pointer" data-kind="direct" onclick="openChat('chandana')" type="button">
+            <div class="flex items-center gap-3.5 min-w-0">
+              <img data-art="chandana" alt="@chandana" class="w-11 h-11 rounded-full object-cover border b-subtle shrink-0" />
+              <div class="min-w-0">
+                <div class="text-[14.5px] font-semibold t-primary truncate">@chandana</div>
+                <div id="inbox-preview-chandana" class="text-[12px] t-secondary truncate">Shared @chandana_monkey's post: n mg road</div>
+              </div>
+            </div>
+            <span class="text-[11.5px] font-mono-ui t-muted shrink-0 pl-3">1d</span>
+          </button>
+
+          <div id="msg-empty-groups" class="hidden lg-card p-6 text-center">
+            <div class="text-[13.5px] font-medium t-primary">No group chats yet</div>
+            <div class="text-[11.5px] font-mono-ui t-muted mt-1">Tap the top-right compose icon to start a group</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- CHAT SUB-SCREEN 1: DIRECT MESSAGE CONVERSATION                        -->
+  <!-- ===================================================================== -->
+  <section id="modal-dm" class="modal-sheet" aria-hidden="true" aria-label="Direct Message Chat">
+    <div class="modal-inner">
+      <header class="lg-header flex items-center justify-between px-4 py-3">
+        <div class="flex items-center gap-3">
+          <button class="lg-pill w-9 h-9 flex items-center justify-center t-primary" onclick="closeTopModal()" aria-label="Back" type="button">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5" /><path d="m12 19-7-7 7-7" /></svg>
+          </button>
+          <img id="dm-header-avatar" data-art="sunset" alt="@darshanprabhut" class="w-9 h-9 rounded-full object-cover border b-subtle" />
+          <span id="dm-header-handle" class="text-[15px] font-semibold t-primary">@darshanprabhut</span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button class="lg-pill w-9 h-9 flex items-center justify-center t-primary" onclick="startCall('Voice Call')" aria-label="Voice call" type="button">
+            <svg class="w-[17px] h-[17px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92Z" />
+            </svg>
+          </button>
+          <button class="lg-pill w-9 h-9 flex items-center justify-center t-primary" onclick="startCall('Video & Screen Share')" aria-label="Video call" type="button">
+            <svg class="w-[17px] h-[17px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="23 7 16 12 23 17 23 7" /><rect x="1" y="5" width="15" height="14" rx="2" />
+            </svg>
+          </button>
+          <button class="lg-pill w-9 h-9 flex items-center justify-center t-primary" onclick="showToast('Messages synced')" aria-label="Refresh chat" type="button">
+            <svg class="w-[16px] h-[16px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36L21 8" /><path d="M21 3v5h-5" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <div id="dm-messages" class="flex-1 overflow-y-auto px-3.5 py-4 flex flex-col gap-2.5 no-scrollbar"></div>
+
+      <form id="dm-form" class="px-3.5 py-3 flex items-center gap-2.5">
+        <button class="lg-pill w-10 h-10 flex items-center justify-center t-primary shrink-0" onclick="sendChatPhoto()" type="button" aria-label="Send photo">
+          <svg class="w-[19px] h-[19px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="18" height="18" rx="3" /><circle cx="8.5" cy="8.5" r="1.5" /><path d="m21 15-5-5L5 21" />
+          </svg>
+        </button>
+
+        <input id="dm-input" type="text" class="lg-input flex-1 h-[44px] px-4 rounded-full text-[13.5px] t-primary" placeholder="Message..." autocomplete="off" />
+
+        <button class="lg-pill w-10 h-10 flex items-center justify-center t-primary shrink-0" type="submit" aria-label="Send">
+          <svg id="dm-mic-icon" class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="2" width="6" height="11" rx="3" /><path d="M5 10a7 7 0 0 0 14 0" /><path d="M12 17v5" /><path d="M8 22h8" />
+          </svg>
+          <svg id="dm-send-icon" class="hidden w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21.2 3.4a.8.8 0 0 0-.92-.16L3.4 10.6a.8.8 0 0 0 .06 1.48l6.34 2.12 2.12 6.34a.8.8 0 0 0 1.48.06l7.36-16.88a.8.8 0 0 0-.16-.92Z" />
+            <path d="M9.8 14.2 15.5 8.5" />
+          </svg>
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- CHAT SUB-SCREEN 2: NEW MESSAGE / START CHAT                           -->
+  <!-- ===================================================================== -->
+  <section id="modal-new-chat" class="modal-sheet" aria-hidden="true" aria-label="New Message">
+    <div class="modal-inner">
+      <header class="lg-header flex items-center gap-3 px-4 py-3.5">
+        <button class="lg-pill w-9 h-9 flex items-center justify-center t-primary" onclick="closeTopModal()" aria-label="Back" type="button">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5" /><path d="m12 19-7-7 7-7" /></svg>
+        </button>
+        <h2 class="text-[18px] font-semibold tracking-tight t-primary">New Message</h2>
+      </header>
+
+      <div class="flex-1 overflow-y-auto px-3.5 pt-2 pb-8 flex flex-col gap-3 no-scrollbar">
+        <div class="lg-card rounded-[18px] flex items-center gap-2.5 px-3.5 h-[46px]">
+          <span class="text-[12.5px] font-mono-ui t-secondary">To:</span>
+          <input type="text" class="flex-1 bg-transparent border-none outline-none text-[13.5px] t-primary" placeholder="Search @handle..." />
+        </div>
+
+        <span class="text-[11px] font-mono-ui t-muted px-1 pt-1">Suggested Creators</span>
+        <div class="lg-card divide-y b-subtle">
+          <button class="w-full px-4 py-3.5 flex items-center justify-between text-left bg-transparent border-none cursor-pointer" onclick="closeTopModal(); openChat('darshanprabhut');" type="button">
+            <div class="flex items-center gap-3">
+              <img data-art="sunset" alt="@darshanprabhut" class="w-10 h-10 rounded-full object-cover border b-subtle" />
+              <div>
+                <div class="text-[14px] font-semibold t-primary">@darshanprabhut</div>
+                <div class="text-[11.5px] font-mono-ui t-secondary">Active 2h ago</div>
+              </div>
+            </div>
+            <span class="text-[12px] font-mono-ui t-secondary">Chat &rsaquo;</span>
+          </button>
+
+          <button class="w-full px-4 py-3.5 flex items-center justify-between text-left bg-transparent border-none cursor-pointer" onclick="closeTopModal(); openChat('chandana');" type="button">
+            <div class="flex items-center gap-3">
+              <img data-art="chandana" alt="@chandana" class="w-10 h-10 rounded-full object-cover border b-subtle" />
+              <div>
+                <div class="text-[14px] font-semibold t-primary">@chandana</div>
+                <div class="text-[11.5px] font-mono-ui t-secondary">Active 1d ago</div>
+              </div>
+            </div>
+            <span class="text-[12px] font-mono-ui t-secondary">Chat &rsaquo;</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- CHAT SUB-SCREEN 3: VOICE / VIDEO CALL & SCREEN SHARE                  -->
+  <!-- ===================================================================== -->
+  <section id="modal-call" class="modal-sheet" aria-hidden="true" aria-label="Call Screen">
+    <div class="modal-inner justify-between px-5 py-8">
+      <div class="flex flex-col items-center gap-3 pt-6">
+        <div class="lg-pill px-3.5 py-1 text-[11px] font-mono-ui t-secondary" id="call-mode-badge">Voice Call • Encrypted</div>
+        <div class="w-24 h-24 rounded-full overflow-hidden border b-subtle mt-4 shadow-2xl">
+          <img id="call-avatar-img" data-art="sunset" alt="Caller" class="art-img" />
+        </div>
+        <h2 id="call-handle-title" class="text-[22px] font-semibold t-primary mt-1">@darshanprabhut</h2>
+        <div class="text-[13px] font-mono-ui t-secondary">Ringing...</div>
+      </div>
+
+      <div class="lg-card p-4 flex items-center justify-around">
+        <button class="lg-pill w-12 h-12 flex items-center justify-center t-primary" onclick="showToast('Microphone muted')" type="button" aria-label="Mute">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="6" height="11" rx="3" /><path d="M5 10a7 7 0 0 0 14 0" /><path d="M12 17v5" /></svg>
+        </button>
+        <button class="lg-pill w-12 h-12 flex items-center justify-center t-primary" onclick="showToast('Screen sharing ready')" type="button" aria-label="Share screen">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2.5" /><path d="M8 21h8" /><path d="M12 17v4" /><path d="m9 10 3-3 3 3" /></svg>
+        </button>
+        <button class="w-12 h-12 rounded-full bg-[#ff3b5c] text-white flex items-center justify-center border-none cursor-pointer shadow-lg" onclick="closeTopModal(); showToast('Call ended')" type="button" aria-label="End call">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08a.956.956 0 0 1-.29-.7c0-.28.11-.53.29-.71C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.67c.18.18.29.43.29.71 0 .28-.11.53-.29.71l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.11-.7-.28a11.27 11.27 0 0 0-2.67-1.85.996.996 0 0 1-.56-.9v-3.1C15.15 9.25 13.6 9 12 9Z" /></svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- WEBGL 3D CLEAR LIQUID GLASS SHADERS (AMOLED BLACK & PURE WHITE)       -->
+  <!-- ===================================================================== -->
+  <script id="bg-vs" type="x-shader/x-vertex">
+    attribute vec2 a_pos;
+    void main() {
+      gl_Position = vec4(a_pos, 0.0, 1.0);
+    }
+  </script>
+
+  <script id="bg-fs" type="x-shader/x-fragment">
+    precision highp float;
+
+    uniform vec2 u_res;
+    uniform float u_dpr;
+    uniform float u_time;
+    uniform float u_isLight;
+    uniform int u_count;
+    uniform vec4 u_rects[16];
+    uniform vec4 u_props[16];
+
+    vec3 acesToneMap(vec3 x) {
+      const float a = 2.51;
+      const float b = 0.03;
+      const float c = 2.43;
+      const float d = 0.59;
+      const float e = 0.14;
+      return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
+    }
+
+    float hash12(vec2 p) {
+      vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+      p3 += dot(p3, p3.yzx + 33.33);
+      return fract((p3.x + p3.y) * p3.z);
+    }
+
+    // Pure AMOLED Black or Clean Architectural White Backdrop
+    vec3 sampleBackground(vec2 uv, float isLight) {
+      if (isLight > 0.5) {
+        float radial = length(uv * vec2(0.85, 1.0));
+        vec3 base = mix(vec3(1.16, 1.17, 1.20), vec3(1.01, 1.03, 1.08), smoothstep(0.0, 1.25, radial));
+        float diag = uv.x * 0.62 + uv.y * 0.78;
+        float rib = smoothstep(-0.35, 0.85, sin(diag * 16.0 - 0.8));
+        base += (rib - 0.5) * 0.045 * smoothstep(1.30, 0.15, radial);
+        return base;
+      }
+      return vec3(0.012, 0.014, 0.020);
+    }
+
+    // Studio Softbox Reflections (Calibrated for both AMOLED Black & Pure White)
+    vec3 sampleStudioEnv(vec3 R, float isLight) {
+      vec3 env = isLight > 0.5 ? vec3(0.56, 0.60, 0.68) : vec3(0.042, 0.046, 0.058);
+
+      vec3 softboxDir1 = normalize(vec3(-0.48, -0.72, 0.50));
+      env += vec3(1.65, 1.62, 1.60) * smoothstep(0.70, 0.96, dot(R, softboxDir1));
+
+      float strip = exp(-pow((R.y + 0.58 - R.x * 0.22) * 14.0, 2.0)) * smoothstep(-0.2, 0.5, R.z);
+      env += vec3(1.18, 1.14, 1.10) * strip * 0.85;
+
+      vec3 softboxDir2 = normalize(vec3(0.62, 0.58, 0.52));
+      env += vec3(0.95, 0.98, 1.12) * smoothstep(0.74, 0.97, dot(R, softboxDir2)) * 0.88;
+
+      vec3 sideLight = normalize(vec3(-0.85, 0.15, 0.50));
+      env += vec3(0.84, 0.92, 1.18) * smoothstep(0.78, 0.98, dot(R, sideLight)) * 0.70;
+
+      return env;
+    }
+
+    float sdGlassSlab(vec3 p, vec3 halfExt, float cornerR, float bevelR) {
+      vec2 q2 = abs(p.xy) - (halfExt.xy - cornerR);
+      float d2 = length(max(q2, 0.0)) + min(max(q2.x, q2.y), 0.0) - cornerR;
+      vec2 w = vec2(d2 + bevelR, abs(p.z) - (halfExt.z - bevelR));
+      float d = length(max(w, 0.0)) + min(max(w.x, w.y), 0.0) - bevelR;
+      vec2 nr = p.xy / max(halfExt.xy, vec2(0.01));
+      d -= 0.0018 * max(0.0, 1.0 - dot(nr, nr) * 0.75);
+      return d;
+    }
+
+    vec3 calcNormal(vec3 p, vec3 halfExt, float cornerR, float bevelR) {
+      vec2 e = vec2(0.0015, 0.0);
+      return normalize(vec3(
+        sdGlassSlab(p + e.xyy, halfExt, cornerR, bevelR) - sdGlassSlab(p - e.xyy, halfExt, cornerR, bevelR),
+        sdGlassSlab(p + e.yxy, halfExt, cornerR, bevelR) - sdGlassSlab(p - e.yxy, halfExt, cornerR, bevelR),
+        sdGlassSlab(p + e.yyx, halfExt, cornerR, bevelR) - sdGlassSlab(p - e.yyx, halfExt, cornerR, bevelR)
+      ));
+    }
+
+    vec2 rayToBgUV(vec3 ro, vec3 rd, float bgZ, float S, float minDim, vec2 elCenter, vec2 cssViewport) {
+      float tBg = (bgZ - ro.z) / min(rd.z, -0.05);
+      vec2 hitCss = elCenter + (ro.xy + rd.xy * tBg) * S;
+      return vec2(
+        (hitCss.x - cssViewport.x * 0.5) / minDim,
+        -(hitCss.y - cssViewport.y * 0.5) / minDim
+      );
+    }
+
+    vec3 traceGlassChannel(
+      vec3 hitPos, vec3 rd, vec3 Nfront, float ior, vec3 halfExt, float cornerR,
+      float bevelR, float bgZ, float S, float minDim, vec2 elCenter, vec2 cssViewport, float isLight, out float travelDist
+    ) {
+      vec3 rdIn = refract(rd, Nfront, 1.0 / ior);
+      if (length(rdIn) < 0.001) rdIn = reflect(rd, Nfront);
+      rdIn = normalize(rdIn);
+
+      if (abs(Nfront.z) > 0.992) {
+        travelDist = (hitPos.z + halfExt.z) / max(-rdIn.z, 0.15);
+        vec3 pBack = hitPos + rdIn * travelDist;
+        return sampleBackground(rayToBgUV(pBack, rd, bgZ, S, minDim, elCenter, cssViewport), isLight);
+      }
+
+      vec3 pIn = hitPos + rdIn * 0.008;
+      float tIn = 0.008;
+      for (int k = 0; k < 16; k++) {
+        float dInside = -sdGlassSlab(pIn, halfExt, cornerR, bevelR);
+        if (dInside < 0.0015) break;
+        float stepLen = max(dInside, 0.003);
+        tIn += stepLen;
+        pIn += rdIn * stepLen;
+        if (tIn > 0.90) break;
+      }
+      travelDist = tIn;
+
+      vec3 Nback = -calcNormal(pIn, halfExt, cornerR, bevelR);
+      vec3 rdOut = refract(rdIn, Nback, ior);
+
+      if (length(rdOut) < 0.001) {
+        vec3 tirDir = reflect(rdIn, Nback);
+        vec2 uvTir = rayToBgUV(pIn, normalize(vec3(tirDir.xy, -abs(tirDir.z) - 0.35)), bgZ, S, minDim, elCenter, cssViewport);
+        return sampleBackground(uvTir, isLight) * 0.85 + sampleStudioEnv(tirDir, isLight) * 0.55;
+      }
+
+      rdOut = normalize(rdOut);
+      return sampleBackground(rayToBgUV(pIn, rdOut, bgZ, S, minDim, elCenter, cssViewport), isLight);
+    }
+
+    void main() {
+      vec2 cssViewport = u_res / u_dpr;
+      vec2 cssFrag = vec2(gl_FragCoord.x / u_dpr, (u_res.y - gl_FragCoord.y) / u_dpr);
+      float minDim = min(cssViewport.x, cssViewport.y);
+
+      vec2 bgUV = vec2(
+        (cssFrag.x - cssViewport.x * 0.5) / minDim,
+        -(cssFrag.y - cssViewport.y * 0.5) / minDim
+      );
+
+      vec3 col = sampleBackground(bgUV, u_isLight);
+
+      float S = 140.0;
+      float persp = 1200.0 / S;
+      float uRefract  = 1.15;
+      float uDepth    = 1.10;
+      float uSpecular = 1.75;
+
+      for (int i = 0; i < 16; i++) {
+        if (i >= u_count) break;
+
+        vec2 elCenter  = u_rects[i].xy;
+        vec2 halfSz    = u_rects[i].zw;
+        float cornerPx = min(u_props[i].x, min(halfSz.x, halfSz.y));
+        float press    = u_props[i].y;
+        float thickMul = u_props[i].w;
+
+        vec2 rel = cssFrag - elCenter;
+        if (abs(rel.x) > halfSz.x + 24.0 || abs(rel.y) > halfSz.y + 24.0) continue;
+
+        float scale = 1.0 - 0.035 * press;
+        vec2 effHalfPx = halfSz * scale;
+        float effCornerPx = min(cornerPx * scale, min(effHalfPx.x, effHalfPx.y));
+
+        float minSide = min(effHalfPx.x, effHalfPx.y);
+        float baseThickPx = clamp(minSide * 0.44, 7.5, 18.5) * thickMul;
+        float thickness = ((baseThickPx - 1.8 * press) * uDepth) / S;
+        float cornerR   = effCornerPx / S;
+        float bevelR    = min(thickness * 0.94, min(minSide * 0.50, baseThickPx * 0.90 * uDepth) / S);
+        vec3 halfExt    = vec3(effHalfPx.x / S, effHalfPx.y / S, thickness);
+        float bgZ       = -thickness - (0.38 - 0.08 * press);
+
+        vec3 ro = vec3(0.0, 0.0, persp);
+        vec3 rd = normalize(vec3(rel.x / S, rel.y / S, -persp));
+
+        // Physical drop shadow + clear light transmission + caustic focus ring
+        {
+          float tShadow = (bgZ - ro.z) / rd.z;
+          vec2 pShadow = ro.xy + rd.xy * tShadow + vec2(0.030, -0.068);
+          vec2 qs = abs(pShadow) - (halfExt.xy - cornerR);
+          float ds = length(max(qs, 0.0)) + min(max(qs.x, qs.y), 0.0) - cornerR;
+
+          float shStrength = u_isLight > 0.5 ? 0.24 : 0.55;
+          float shadow = smoothstep(0.16, -0.04, ds) * shStrength;
+          float clearTransmit = smoothstep(0.02, -0.15, ds) * 0.62;
+          float causticRing = exp(-pow((ds + 0.035) * 18.0, 2.0)) * (u_isLight > 0.5 ? 0.20 : 0.26);
+
+          col *= (1.0 - shadow * (1.0 - clearTransmit));
+          col += col * causticRing + (u_isLight > 0.5 ? vec3(0.06) : vec3(0.055, 0.060, 0.075)) * causticRing;
+        }
+
+        // Sphere trace front surface of 3D clear glass slab
+        float t = max(0.0, (halfExt.z + 0.16 - ro.z) / rd.z);
+        bool hit = false;
+        vec3 hitPos = vec3(0.0);
+
+        for (int s = 0; s < 26; s++) {
+          vec3 p = ro + rd * t;
+          float d = sdGlassSlab(p, halfExt, cornerR, bevelR);
+          if (d < 0.0008) {
+            hit = true;
+            hitPos = p;
+            break;
+          }
+          t += d;
+          if (t > persp + 1.5) break;
+        }
+
+        if (!hit) continue;
+
+        vec3 N = calcNormal(hitPos, halfExt, cornerR, bevelR);
+        vec3 V = -rd;
+        float NdotV = max(dot(N, V), 0.0);
+
+        float F0 = 0.042;
+        float fresnel = F0 + (1.0 - F0) * pow(1.0 - NdotV, 5.0);
+
+        float baseIOR = 1.0 + 0.44 * uRefract;
+        float disp = 0.040 * uRefract;
+
+        float distR, distG, distB;
+        float colR = traceGlassChannel(hitPos, rd, N, baseIOR - disp, halfExt, cornerR, bevelR, bgZ, S, minDim, elCenter, cssViewport, u_isLight, distR).r;
+        float colG = traceGlassChannel(hitPos, rd, N, baseIOR,        halfExt, cornerR, bevelR, bgZ, S, minDim, elCenter, cssViewport, u_isLight, distG).g;
+        float colB = traceGlassChannel(hitPos, rd, N, baseIOR + disp, halfExt, cornerR, bevelR, bgZ, S, minDim, elCenter, cssViewport, u_isLight, distB).b;
+
+        vec3 refracted = vec3(colR, colG, colB);
+        vec3 absorbCoeff = u_isLight > 0.5 ? vec3(0.10, 0.07, 0.06) : vec3(0.14, 0.11, 0.10);
+        refracted *= exp(-absorbCoeff * max(0.0, distG - thickness * 1.8));
+
+        // Studio softbox reflection + specular highlights
+        vec3 R = reflect(rd, N);
+        vec3 envRefl = sampleStudioEnv(R, u_isLight);
+
+        vec3 L1 = normalize(vec3(-0.52, -0.70, 0.62));
+        vec3 L2 = normalize(vec3(0.64, 0.56, 0.52));
+        vec3 H1 = normalize(L1 + V);
+        vec3 H2 = normalize(L2 + V);
+
+        float spec1 = pow(max(dot(N, H1), 0.0), 210.0) * 1.40 + pow(max(dot(N, H1), 0.0), 36.0) * 0.20;
+        float spec2 = pow(max(dot(N, H2), 0.0), 130.0) * 0.72;
+        vec3 specular = vec3(1.0, 0.99, 0.97) * (spec1 + spec2) * (0.50 * uSpecular);
+
+        float edgeCurve = clamp(1.0 - abs(N.z), 0.0, 1.0);
+        vec3 prism = 0.5 + 0.5 * cos(6.2831 * (edgeCurve * 0.65 + vec3(0.0, 0.33, 0.67) + dot(N.xy, vec2(0.75, 0.45))));
+        vec3 rimEdge = mix(vec3(1.0), prism, 0.26) * pow(1.0 - NdotV, 3.2) * (u_isLight > 0.5 ? 0.52 : 0.44) * uSpecular;
+
+        vec3 glassCol = mix(refracted, envRefl, clamp(fresnel * (0.68 + 0.34 * uSpecular), 0.0, 0.90));
+        glassCol += (u_isLight > 0.5 ? vec3(0.055, 0.060, 0.072) : vec3(0.025, 0.028, 0.036)) + specular + rimEdge;
+
+        // Crisp dark meniscus contour in White mode so clear liquid glass edges stay unmistakably sculpted
+        if (u_isLight > 0.5) {
+          float rimDark = smoothstep(0.28, 0.0, NdotV) * 0.14;
+          glassCol *= (1.0 - rimDark);
+        }
+
+        float edgeAlpha = smoothstep(0.0, 0.068, NdotV + 0.026);
+        col = mix(col, glassCol, edgeAlpha);
+      }
+
+      col = acesToneMap(col);
+      col += (hash12(gl_FragCoord.xy) - 0.5) / 255.0;
+
+      gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+    }
+  </script>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION LOGIC                                                     -->
+  <!-- ===================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      const toastEl = document.getElementById('toast');
+      let toastTimer = null;
+      window.showToast = function (msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1800);
+      };
+
+      // Theme Toggle: AMOLED Black <-> Pure White
+      let isWhiteTheme = false;
+      window.toggleTheme = function () {
+        isWhiteTheme = !isWhiteTheme;
+        document.body.classList.toggle('theme-white', isWhiteTheme);
+        document.querySelectorAll('.theme-label-text').forEach((el) => {
+          el.textContent = isWhiteTheme ? 'WHITE' : 'AMOLED';
+        });
+        document.querySelectorAll('.theme-icon-sun').forEach((el) => el.classList.toggle('hidden', !isWhiteTheme));
+        document.querySelectorAll('.theme-icon-moon').forEach((el) => el.classList.toggle('hidden', isWhiteTheme));
+        showToast(isWhiteTheme ? 'Pure White Liquid Glass' : 'AMOLED Black Liquid Glass');
+      };
+
+      // Stacked Modal Navigation
+      const homeShell = document.getElementById('view-home');
+      const modalStack = [];
+
+      function syncModals() {
+        const topId = modalStack.length ? modalStack[modalStack.length - 1] : null;
+        document.querySelectorAll('.modal-sheet').forEach((m) => {
+          const isTop = m.id === topId;
+          m.classList.toggle('open', isTop);
+          m.setAttribute('aria-hidden', isTop ? 'false' : 'true');
+        });
+        homeShell.classList.toggle('behind', modalStack.length > 0);
+      }
+
+      window.openModal = function (id) {
+        const idx = modalStack.indexOf(id);
+        if (idx !== -1) modalStack.splice(idx, 1);
+        modalStack.push(id);
+        syncModals();
+        if (id === 'modal-dm') {
+          const box = document.getElementById('dm-messages');
+          setTimeout(() => { box.scrollTop = box.scrollHeight; }, 35);
+        }
+      };
+
+      window.closeTopModal = function () {
+        modalStack.pop();
+        syncModals();
+      };
+
+      window.closeAllModals = function () {
+        modalStack.length = 0;
+        syncModals();
+      };
+
+      // Procedural Artwork
+      const artCache = {};
+      function makeCanvas(w, h, drawFn) {
+        const c = document.createElement('canvas');
+        c.width = w;
+        c.height = h;
+        drawFn(c.getContext('2d'), w, h);
+        return c.toDataURL('image/jpeg', 0.92);
+      }
+
+      function initMedia() {
+        artCache.sunset = makeCanvas(640, 700, (ctx, w, h) => {
+          const sky = ctx.createLinearGradient(0, 0, 0, h * 0.68);
+          sky.addColorStop(0, '#2a4d82');
+          sky.addColorStop(0.28, '#5f7fa8');
+          sky.addColorStop(0.56, '#e28838');
+          sky.addColorStop(0.78, '#ff7315');
+          sky.addColorStop(1, '#ffcf5c');
+          ctx.fillStyle = sky;
+          ctx.fillRect(0, 0, w, h);
+
+          const sunX = w * 0.56, sunY = h * 0.63;
+          const sunGlow = ctx.createRadialGradient(sunX, sunY, 8, sunX, sunY, 210);
+          sunGlow.addColorStop(0, 'rgba(255,255,235,1)');
+          sunGlow.addColorStop(0.18, 'rgba(255,212,96,0.92)');
+          sunGlow.addColorStop(0.5, 'rgba(255,112,24,0.35)');
+          sunGlow.addColorStop(1, 'rgba(255,112,24,0)');
+          ctx.fillStyle = sunGlow;
+          ctx.fillRect(0, 0, w, h);
+
+          ctx.fillStyle = '#4f465e';
+          ctx.beginPath();
+          ctx.moveTo(0, h * 0.68);
+          ctx.quadraticCurveTo(w * 0.30, h * 0.61, w * 0.62, h * 0.65);
+          ctx.quadraticCurveTo(w * 0.85, h * 0.60, w, h * 0.66);
+          ctx.lineTo(w, h);
+          ctx.lineTo(0, h);
+          ctx.fill();
+
+          const hill = ctx.createLinearGradient(0, h * 0.66, 0, h);
+          hill.addColorStop(0, '#5a6a38');
+          hill.addColorStop(0.45, '#3b511e');
+          hill.addColorStop(1, '#18240b');
+          ctx.fillStyle = hill;
+          ctx.beginPath();
+          ctx.moveTo(0, h * 0.72);
+          ctx.bezierCurveTo(w * 0.35, h * 0.67, w * 0.65, h * 0.79, w, h * 0.72);
+          ctx.lineTo(w, h);
+          ctx.lineTo(0, h);
+          ctx.fill();
+
+          ctx.fillStyle = '#0d1409';
+          for (let i = 0; i < 65; i++) {
+            const bx = w * (0.04 + (i * 0.0155) % 0.90);
+            const by = h * (0.03 + Math.sin(i * 1.7) * 0.12 + (bx / w) * 0.09);
+            ctx.beginPath();
+            ctx.ellipse(bx, by, 26 + (i % 15), 11 + (i % 7), (i % 5) * 0.35, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          ctx.fillStyle = '#1b1a1d';
+          ctx.beginPath();
+          ctx.ellipse(w * 0.24, h * 0.92, w * 0.28, h * 0.11, -0.05, 0, Math.PI * 2);
+          ctx.fill();
+
+          for (let i = 0; i < 42; i++) {
+            const fx = w * (0.04 + (i * 0.011) % 0.42);
+            const fy = h * (0.64 + Math.sin(i * 2.1) * 0.08 + (fx / w) * 0.28);
+            ctx.fillStyle = i % 2 === 0 ? '#e31b5a' : '#ff3d77';
+            ctx.beginPath();
+            ctx.arc(fx, fy, 7 + (i % 6), 0, Math.PI * 2);
+            ctx.fill();
+          }
+        });
+
+        artCache.archRoom = makeCanvas(560, 420, (ctx, w, h) => {
+          const wall = ctx.createLinearGradient(0, 0, w, h * 0.55);
+          wall.addColorStop(0, '#968789');
+          wall.addColorStop(0.55, '#684e3d');
+          wall.addColorStop(1, '#4b3324');
+          ctx.fillStyle = wall;
+          ctx.fillRect(0, 0, w, h * 0.48);
+
+          const floor = ctx.createRadialGradient(w * 0.72, h * 0.88, 12, w * 0.62, h * 0.74, w * 0.72);
+          floor.addColorStop(0, '#fff4e2');
+          floor.addColorStop(0.4, '#cf9d73');
+          floor.addColorStop(1, '#583b28');
+          ctx.fillStyle = floor;
+          ctx.fillRect(0, h * 0.48, w, h * 0.52);
+
+          ctx.strokeStyle = 'rgba(20, 12, 8, 0.72)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(w * 0.68, 0);
+          ctx.lineTo(w * 0.68, h * 0.45);
+          ctx.lineTo(0, h * 0.49);
+          ctx.moveTo(w * 0.68, h * 0.45);
+          ctx.lineTo(w, h * 0.50);
+          ctx.stroke();
+
+          ctx.fillStyle = 'rgba(255, 224, 186, 0.35)';
+          ctx.beginPath();
+          ctx.moveTo(0, h * 0.62);
+          ctx.lineTo(w * 0.52, h * 0.54);
+          ctx.lineTo(w * 0.58, h * 0.58);
+          ctx.lineTo(0, h * 0.70);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        });
+
+        artCache.hypercar = makeCanvas(520, 360, (ctx, w, h) => {
+          const bg = ctx.createLinearGradient(0, 0, w, 0);
+          bg.addColorStop(0, '#780912');
+          bg.addColorStop(0.28, '#171a26');
+          bg.addColorStop(0.75, '#121622');
+          bg.addColorStop(1, '#262b38');
+          ctx.fillStyle = bg;
+          ctx.fillRect(0, 0, w, h);
+
+          ctx.fillStyle = 'rgba(235, 25, 45, 0.55)';
+          ctx.fillRect(w * 0.08, 0, w * 0.14, h * 0.62);
+
+          ctx.fillStyle = '#0d111a';
+          ctx.beginPath();
+          ctx.moveTo(w * 0.23, h * 0.68);
+          ctx.lineTo(w * 0.32, h * 0.46);
+          ctx.lineTo(w * 0.42, h * 0.38);
+          ctx.lineTo(w * 0.58, h * 0.38);
+          ctx.lineTo(w * 0.68, h * 0.46);
+          ctx.lineTo(w * 0.77, h * 0.68);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = '#edf2ff';
+          ctx.fillRect(w * 0.32, h * 0.49, w * 0.18, h * 0.12);
+          ctx.fillStyle = '#1b5cff';
+          ctx.fillRect(w * 0.27, h * 0.56, w * 0.14, h * 0.09);
+          ctx.fillStyle = '#e51c35';
+          ctx.fillRect(w * 0.52, h * 0.49, w * 0.18, h * 0.12);
+        });
+
+        artCache.chandana = makeCanvas(160, 160, (ctx, w, h) => {
+          ctx.fillStyle = '#080608';
+          ctx.fillRect(0, 0, w, h);
+          const g = ctx.createRadialGradient(w * 0.5, h * 0.5, 22, w * 0.5, h * 0.5, 62);
+          g.addColorStop(0, '#080608');
+          g.addColorStop(0.45, '#ff8a1f');
+          g.addColorStop(0.65, '#c43e0c');
+          g.addColorStop(1, '#080608');
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, w, h);
+        });
+
+        document.querySelectorAll('img[data-art]').forEach((img) => {
+          const key = img.dataset.art;
+          if (artCache[key]) img.src = artCache[key];
+        });
+      }
+
+      // Story Viewer Logic (Triggered when clicking Stories section)
+      const storySlides = [
+        { handle: '@chowhan_max', time: '2h ago', avatar: 'archRoom', media: 'archRoom', caption: 'Minimal studio light study • 00:08' },
+        { handle: '@darshanprabhut', time: '5h ago', avatar: 'sunset', media: 'sunset', caption: 'Golden hour over the valley ridge' },
+        { handle: '@chandana', time: '8h ago', avatar: 'chandana', media: 'hypercar', caption: 'Night studio session in Bengaluru' }
+      ];
+      let currentStoryIdx = 0;
+
+      function renderStorySlide() {
+        const s = storySlides[currentStoryIdx];
+        document.getElementById('story-author-handle').textContent = s.handle;
+        document.getElementById('story-time-label').textContent = s.time;
+        document.getElementById('story-caption-text').textContent = s.caption;
+        if (artCache[s.avatar]) document.getElementById('story-avatar-img').src = artCache[s.avatar];
+        if (artCache[s.media]) document.getElementById('story-media-img').src = artCache[s.media];
+        for (let i = 0; i < 3; i++) {
+          const bar = document.getElementById(`story-bar-${i}`);
+          if (bar) bar.style.width = i <= currentStoryIdx ? '100%' : '0%';
+        }
+      }
+
+      window.openStory = function (idx) {
+        currentStoryIdx = Math.max(0, Math.min(storySlides.length - 1, idx));
+        renderStorySlide();
+        openModal('modal-story');
+      };
+
+      window.stepStory = function (delta) {
+        const next = currentStoryIdx + delta;
+        if (next < 0) {
+          currentStoryIdx = 0;
+          renderStorySlide();
+        } else if (next >= storySlides.length) {
+          closeTopModal();
+        } else {
+          currentStoryIdx = next;
+          renderStorySlide();
+        }
+      };
+
+      document.getElementById('story-reply-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('story-reply-input');
+        const val = input.value.trim();
+        if (!val) return;
+        input.value = '';
+        showToast(`Sent reply to ${storySlides[currentStoryIdx].handle}`);
+      });
+
+      // Home Feed Interactions
+      let feedFollowing = true;
+      document.getElementById('feed-mode-btn').addEventListener('click', () => {
+        feedFollowing = !feedFollowing;
+        document.getElementById('feed-mode-label').textContent = feedFollowing ? 'Following' : 'For You';
+        showToast(feedFollowing ? 'Following feed' : 'For You feed');
+      });
+
+      let post1Liked = true;
+      window.togglePostLike = function () {
+        post1Liked = !post1Liked;
+        const icon = document.getElementById('post1-like-icon');
+        icon.setAttribute('fill', post1Liked ? '#ff3b5c' : 'none');
+        icon.setAttribute('stroke', post1Liked ? '#ff3b5c' : 'currentColor');
+        icon.style.transform = post1Liked ? 'scale(1.18)' : 'scale(1)';
+        document.getElementById('post1-like-count').textContent = post1Liked ? '1' : '0';
+      };
+
+      let post1Saved = false;
+      window.togglePostSave = function () {
+        post1Saved = !post1Saved;
+        document.getElementById('post1-save-icon').setAttribute('fill', post1Saved ? 'currentColor' : 'none');
+        showToast(post1Saved ? 'Saved post' : 'Removed from saved');
+      };
+
+      // Comments Sub-Screen
+      let commentCount = 0;
+      document.getElementById('comment-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('comment-input');
+        const txt = input.value.trim();
+        if (!txt) return;
+        document.getElementById('comments-empty').classList.add('hidden');
+        const row = document.createElement('div');
+        row.className = 'lg-card px-4 py-3 flex items-start justify-between gap-3';
+        row.innerHTML = `
+          <div>
+            <div class="text-[13px] font-semibold t-primary">@chowhan_max</div>
+            <div class="text-[13px] t-primary mt-0.5">${txt.replace(/</g, '&lt;')}</div>
+          </div>
+          <span class="text-[10.5px] font-mono-ui t-muted shrink-0">now</span>
+        `;
+        document.getElementById('comments-list').appendChild(row);
+        input.value = '';
+        commentCount++;
+        document.getElementById('post1-comment-count').textContent = String(commentCount);
+      });
+
+      // Activity Sub-Screen
+      window.togglePushEnable = function (btn) {
+        const on = btn.dataset.on === 'true';
+        btn.dataset.on = on ? 'false' : 'true';
+        btn.textContent = on ? 'Enable' : 'Enabled';
+        btn.classList.toggle('active-bright', on);
+        btn.classList.toggle('t-primary', !on);
+        showToast(on ? 'Push notifications muted' : 'Push notifications enabled');
+      };
+
+      window.toggleFollowBack = function (btn) {
+        const following = btn.classList.contains('active-bright');
+        btn.classList.toggle('active-bright', !following);
+        btn.classList.toggle('t-primary', following);
+        btn.textContent = following ? 'Follow' : 'Following';
+      };
+
+      // Messages Inbox Sub-Screen
+      const noteSamples = ['Leave a note...', 'Building Liquid 3D', 'Listening to ambient', 'Online on Monogram'];
+      let noteIdx = 0;
+      window.cycleNote = function () {
+        noteIdx = (noteIdx + 1) % noteSamples.length;
+        document.getElementById('your-note-bubble').textContent = noteSamples[noteIdx];
+        showToast(noteIdx === 0 ? 'Note cleared' : `Note: "${noteSamples[noteIdx]}"`);
+      };
+
+      document.querySelectorAll('.msg-filter').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.msg-filter').forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle('active-bright', active);
+            b.classList.toggle('font-medium', active);
+            b.classList.toggle('t-primary', !active);
+          });
+          const isGroups = btn.dataset.mfilter === 'groups';
+          document.querySelectorAll('.msg-thread').forEach((row) => {
+            row.style.display = isGroups ? 'none' : 'flex';
+          });
+          document.getElementById('msg-empty-groups').classList.toggle('hidden', !isGroups);
+        });
+      });
+
+      // Direct Message Chat Sub-Screen
+      let activeChatKey = 'darshanprabhut';
+      const chatThreads = {
+        darshanprabhut: {
+          handle: '@darshanprabhut',
+          avatar: 'sunset',
+          messages: [
+            { side: 'right', type: 'shared', title: 'Shared a post • Tap to view', text: "Shared @chandana's post: n mg road", time: '21h' },
+            { side: 'right', type: 'image', art: 'hypercar', time: '20h' },
+            { side: 'right', type: 'text', text: 'hello', time: '15h' },
+            { side: 'left',  type: 'text', text: 'hi', time: '15h' },
+            { side: 'right', type: 'text', text: 'hello', time: '15h' },
+            { side: 'right', type: 'text', text: 'can you type anything else', time: '15h' },
+            { side: 'left',  type: 'text', text: 'add calling and screen sharing feature', time: '15h' },
+            { side: 'right', type: 'text', text: 'I am adding it in new version', time: '15h' },
+            { side: 'right', type: 'text', text: 'did you get this in 6:41 pm this message', time: '15h' },
+            { side: 'right', type: 'text', text: 'hello', time: '13h' },
+            { side: 'right', type: 'text', text: 'hello', time: '2h' }
+          ]
+        },
+        chandana: {
+          handle: '@chandana',
+          avatar: 'chandana',
+          messages: [
+            { side: 'left',  type: 'shared', title: 'Shared a post • Tap to view', text: "Shared @chandana_monkey's post: n mg road", time: '1d' },
+            { side: 'right', type: 'text', text: 'looks awesome!', time: '22h' }
+          ]
+        }
+      };
+
+      function renderChat(key) {
+        const thread = chatThreads[key] || chatThreads.darshanprabhut;
+        document.getElementById('dm-header-handle').textContent = thread.handle;
+        if (artCache[thread.avatar]) {
+          document.getElementById('dm-header-avatar').src = artCache[thread.avatar];
+          document.getElementById('call-avatar-img').src = artCache[thread.avatar];
+        }
+        document.getElementById('call-handle-title').textContent = thread.handle;
+
+        const container = document.getElementById('dm-messages');
+        container.innerHTML = '';
+
+        thread.messages.forEach((m) => {
+          const isRight = m.side === 'right';
+          const wrap = document.createElement('div');
+          wrap.className = isRight ? 'flex flex-col items-end gap-1 max-w-[82%] self-end' : 'flex flex-col items-start gap-1 max-w-[82%] self-start';
+
+          if (m.type === 'shared') {
+            const card = document.createElement('div');
+            card.className = isRight
+              ? 'lg-pill active-bright rounded-[20px] px-4 py-2.5 text-left'
+              : 'lg-card rounded-[20px] px-4 py-2.5 text-left';
+            card.innerHTML = `
+              <div class="text-[10.5px] font-mono-ui opacity-65 mb-0.5 flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+                <span>${m.title}</span>
+              </div>
+              <div class="text-[13px] font-medium">${m.text}</div>
+            `;
+            wrap.appendChild(card);
+          } else if (m.type === 'image') {
+            const frame = document.createElement('div');
+            frame.className = 'p-1.5 rounded-[22px] bg-white shadow-xl border b-subtle w-[224px] overflow-hidden';
+            const img = document.createElement('img');
+            img.src = artCache[m.art] || '';
+            img.alt = 'Shared media';
+            img.className = 'w-full aspect-[4/3] object-cover rounded-[16px] block';
+            frame.appendChild(img);
+            wrap.appendChild(frame);
+          } else {
+            const bubble = document.createElement('div');
+            bubble.className = isRight
+              ? 'lg-pill active-bright px-4 py-2 text-[13.5px] font-medium'
+              : 'lg-card rounded-full px-4 py-2 text-[13.5px] t-primary';
+            bubble.textContent = m.text;
+            wrap.appendChild(bubble);
+          }
+
+          if (m.time) {
+            const tm = document.createElement('span');
+            tm.className = 'text-[10px] font-mono-ui t-muted px-1.5';
+            tm.textContent = m.time;
+            wrap.appendChild(tm);
+          }
+
+          container.appendChild(wrap);
+        });
+
+        container.scrollTop = container.scrollHeight;
+      }
+
+      window.openChat = function (key) {
+        activeChatKey = chatThreads[key] ? key : 'darshanprabhut';
+        renderChat(activeChatKey);
+        openModal('modal-dm');
+      };
+
+      window.startCall = function (mode) {
+        document.getElementById('call-mode-badge').textContent = `${mode} • Encrypted`;
+        openModal('modal-call');
+      };
+
+      window.sendChatPhoto = function () {
+        const thread = chatThreads[activeChatKey];
+        thread.messages.push({ side: 'right', type: 'image', art: 'sunset', time: 'Just now' });
+        renderChat(activeChatKey);
+        showToast('Photo sent');
+      };
+
+      const dmInput = document.getElementById('dm-input');
+      const dmMicIcon = document.getElementById('dm-mic-icon');
+      const dmSendIcon = document.getElementById('dm-send-icon');
+
+      dmInput.addEventListener('input', () => {
+        const hasText = dmInput.value.trim().length > 0;
+        dmMicIcon.classList.toggle('hidden', hasText);
+        dmSendIcon.classList.toggle('hidden', !hasText);
+      });
+
+      document.getElementById('dm-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const text = dmInput.value.trim();
+        if (!text) {
+          showToast('Hold to record voice message');
+          return;
+        }
+        const thread = chatThreads[activeChatKey];
+        thread.messages.push({ side: 'right', type: 'text', text, time: 'Just now' });
+        dmInput.value = '';
+        dmMicIcon.classList.remove('hidden');
+        dmSendIcon.classList.add('hidden');
+        renderChat(activeChatKey);
+
+        const prevId = activeChatKey === 'darshanprabhut' ? 'inbox-preview-darshan' : 'inbox-preview-chandana';
+        const prevEl = document.getElementById(prevId);
+        if (prevEl) prevEl.textContent = text;
+      });
+
+      // Press State Sync
+      const pressedMap = new WeakMap();
+      document.addEventListener('pointerdown', (e) => {
+        const el = e.target.closest('.lg-card, .lg-pill, .lg-input');
+        if (el) pressedMap.set(el, 1.0);
+      });
+      const clearPressed = () => {
+        document.querySelectorAll('.lg-card, .lg-pill, .lg-input').forEach((el) => {
+          if (pressedMap.has(el)) pressedMap.set(el, 0.0);
+        });
+      };
+      document.addEventListener('pointerup', clearPressed);
+      document.addEventListener('pointercancel', clearPressed);
+
+      // WebGL 3D Clear Liquid Glass Renderer
+      function startWebGL() {
+        const canvas = document.getElementById('bg-gl');
+        let gl = null;
+        try {
+          gl = canvas.getContext('webgl', { antialias: true, alpha: false, powerPreference: 'high-performance' });
+        } catch (err) {
+          gl = null;
+        }
+
+        if (!gl) {
+          document.body.classList.add('no-webgl');
+          return;
+        }
+
+        const compile = (type, src) => {
+          const sh = gl.createShader(type);
+          gl.shaderSource(sh, src);
+          gl.compileShader(sh);
+          if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+            console.error(gl.getShaderInfoLog(sh));
+            return null;
+          }
+          return sh;
+        };
+
+        const vs = compile(gl.VERTEX_SHADER, document.getElementById('bg-vs').textContent);
+        const fs = compile(gl.FRAGMENT_SHADER, document.getElementById('bg-fs').textContent);
+        if (!vs || !fs) {
+          document.body.classList.add('no-webgl');
+          return;
+        }
+
+        const program = gl.createProgram();
+        gl.attachShader(program, vs);
+        gl.attachShader(program, fs);
+        gl.linkProgram(program);
+        if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+          document.body.classList.add('no-webgl');
+          return;
+        }
+        gl.useProgram(program);
+
+        const quad = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, quad);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
+        const aPos = gl.getAttribLocation(program, 'a_pos');
+        gl.enableVertexAttribArray(aPos);
+        gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+
+        const uRes     = gl.getUniformLocation(program, 'u_res');
+        const uDpr     = gl.getUniformLocation(program, 'u_dpr');
+        const uTime    = gl.getUniformLocation(program, 'u_time');
+        const uIsLight = gl.getUniformLocation(program, 'u_isLight');
+        const uCount   = gl.getUniformLocation(program, 'u_count');
+        const uRects   = gl.getUniformLocation(program, 'u_rects');
+        const uProps   = gl.getUniformLocation(program, 'u_props');
+
+        const MAX_GLASS = 16;
+        const rectData = new Float32Array(MAX_GLASS * 4);
+        const propData = new Float32Array(MAX_GLASS * 4);
+        const smoothPress = new WeakMap();
+
+        let dpr = Math.min(window.devicePixelRatio || 1, 2);
+        function handleResize() {
+          dpr = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = Math.floor(window.innerWidth * dpr);
+          canvas.height = Math.floor(window.innerHeight * dpr);
+          gl.viewport(0, 0, canvas.width, canvas.height);
+        }
+        window.addEventListener('resize', handleResize);
+        handleResize();
+
+        let lastTime = performance.now();
+        const startTime = lastTime;
+
+        function animate(now) {
+          const dt = Math.min(0.05, (now - lastTime) * 0.001);
+          lastTime = now;
+          const elapsed = (now - startTime) * 0.001;
+
+          const topId = modalStack.length ? modalStack[modalStack.length - 1] : null;
+          const scope = topId ? document.getElementById(topId) : homeShell;
+          const nodes = scope.querySelectorAll('.lg-card, .lg-pill:not(.active-bright), .lg-input');
+
+          const vw = window.innerWidth;
+          const vh = window.innerHeight;
+          let count = 0;
+
+          for (let i = 0; i < nodes.length && count < MAX_GLASS; i++) {
+            const el = nodes[i];
+            if (el.offsetParent === null) continue;
+            const r = el.getBoundingClientRect();
+            if (r.width < 12 || r.height < 12) continue;
+            if (r.bottom < -20 || r.top > vh + 20 || r.right < -20 || r.left > vw + 20) continue;
+
+            const cs = window.getComputedStyle(el);
+            const radius = parseFloat(cs.borderTopLeftRadius) || 20;
+
+            const targetP = pressedMap.get(el) || 0.0;
+            const prevP = smoothPress.get(el) || 0.0;
+            const curP = prevP + (targetP - prevP) * Math.min(1.0, dt * 16.0);
+            smoothPress.set(el, curP);
+
+            const base = count * 4;
+            rectData[base]     = r.left + r.width * 0.5;
+            rectData[base + 1] = r.top + r.height * 0.5;
+            rectData[base + 2] = r.width * 0.5;
+            rectData[base + 3] = r.height * 0.5;
+
+            propData[base]     = radius;
+            propData[base + 1] = curP;
+            propData[base + 2] = 0.0;
+            propData[base + 3] = el.classList.contains('lg-card') ? 1.15 : 1.0;
+            count++;
+          }
+
+          gl.uniform2f(uRes, canvas.width, canvas.height);
+          gl.uniform1f(uDpr, dpr);
+          gl.uniform1f(uTime, elapsed);
+          gl.uniform1f(uIsLight, isWhiteTheme ? 1.0 : 0.0);
+          gl.uniform1i(uCount, count);
+          gl.uniform4fv(uRects, rectData);
+          gl.uniform4fv(uProps, propData);
+
+          gl.drawArrays(gl.TRIANGLES, 0, 6);
+          requestAnimationFrame(animate);
+        }
+
+        requestAnimationFrame(animate);
+      }
+
+      function boot() {
+        initMedia();
+        renderChat('darshanprabhut');
+        startWebGL();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', boot);
+      } else {
+        boot();
+      }
+    })();
+  </script>
+</body>
+</html>
+```

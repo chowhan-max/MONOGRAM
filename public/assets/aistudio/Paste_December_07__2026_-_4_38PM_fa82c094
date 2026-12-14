@@ -1,0 +1,1609 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Monogram — Profile & Settings</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #050507;
+      color: #ffffff;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .font-mono-ui {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    #bg-gl {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 480px;
+      height: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: opacity 0.22s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .app-shell.behind {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.985);
+    }
+
+    /* 3D Clear Liquid Glass Shells (tracked live by WebGL) */
+    .lg-card {
+      position: relative;
+      background: transparent;
+      border-radius: 26px;
+      overflow: hidden;
+    }
+
+    .lg-pill {
+      position: relative;
+      background: transparent;
+      border: none;
+      border-radius: 9999px;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.52);
+    }
+
+    .lg-pill:active {
+      transform: scale(0.95);
+    }
+
+    .lg-header {
+      background: linear-gradient(180deg, rgba(5, 5, 7, 0.85) 0%, rgba(5, 5, 7, 0.45) 68%, rgba(5, 5, 7, 0.0) 100%);
+      flex-shrink: 0;
+    }
+
+    .lg-card h1, .lg-card h2, .lg-card span, .lg-card div,
+    .lg-header h1, .lg-header h2, .lg-header span {
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.55);
+    }
+
+    .no-webgl .lg-card,
+    .no-webgl .lg-pill {
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02));
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.3), 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Settings Sheet */
+    .modal-sheet {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(16px) scale(0.985);
+      transition: opacity 0.22s ease, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .modal-sheet.open {
+      pointer-events: auto;
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-inner {
+      width: 100%;
+      max-width: 480px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Switch */
+    .lg-switch {
+      position: relative;
+      width: 48px;
+      height: 28px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      cursor: pointer;
+      transition: background 0.25s ease, border-color 0.25s ease;
+      padding: 0;
+      flex-shrink: 0;
+    }
+
+    .lg-switch::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      background: #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease;
+    }
+
+    .lg-switch.on {
+      background: #ffffff;
+      border-color: #ffffff;
+    }
+
+    .lg-switch.on::after {
+      transform: translateX(20px);
+      background: #0a0810;
+    }
+
+    #toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translate(-50%, -22px);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 95;
+      padding: 10px 18px;
+      border-radius: 9999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #ffffff;
+      background: rgba(12, 9, 20, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      box-shadow: inset 0 1px 0.8px rgba(255, 255, 255, 0.4), 0 14px 32px rgba(0, 0, 0, 0.65);
+      transition: opacity 0.22s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      white-space: nowrap;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .art-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* High-contrast crystal white active pill for sub-screen actions */
+    .lg-pill.active-bright {
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.97) 0%, rgba(238, 240, 248, 0.92) 100%);
+      color: #070709;
+      text-shadow: none !important;
+      box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, 1), 0 10px 26px rgba(0, 0, 0, 0.5);
+    }
+
+    .lg-pill.active-bright * {
+      text-shadow: none !important;
+    }
+
+    .sub-input {
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      color: #ffffff;
+      outline: none;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .sub-input:focus {
+      border-color: rgba(255, 255, 255, 0.42);
+      background: rgba(255, 255, 255, 0.075);
+    }
+  </style>
+</head>
+<body class="antialiased">
+
+  <canvas id="bg-gl"></canvas>
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <!-- ===================================================================== -->
+  <!-- PROFILE SCREEN                                                        -->
+  <!-- ===================================================================== -->
+  <main id="view-profile" class="app-shell" aria-label="Profile">
+    <header class="lg-header flex items-center justify-between px-4 py-3.5">
+      <h1 class="text-[19px] font-semibold tracking-tight text-white">@chowhan_max</h1>
+      <button class="lg-pill w-9 h-9 flex items-center justify-center text-white" onclick="openSettings()" aria-label="Settings and activity" type="button">
+        <svg class="w-[19px] h-[19px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3" />
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
+        </svg>
+      </button>
+    </header>
+
+    <div class="flex-1 overflow-y-auto pb-8 flex flex-col gap-3.5 no-scrollbar">
+      <!-- Profile Clear Liquid Glass Card -->
+      <div class="px-3.5 pt-1">
+        <div class="lg-card p-4 flex flex-col gap-4">
+          <div class="flex items-center justify-between gap-4">
+            <div id="profile-avatar-circle" class="relative w-[68px] h-[68px] rounded-full bg-white/[0.08] border border-white/25 flex items-center justify-center text-2xl font-medium text-white shrink-0 overflow-hidden cursor-pointer" onclick="openSubScreen('sub-photo')">
+              <img id="profile-avatar-img" alt="Profile avatar" class="hidden w-full h-full object-cover" />
+              <span id="profile-avatar-letter">C</span>
+              <span class="absolute -bottom-0.5 -right-0.5 w-6 h-6 rounded-full bg-white text-black flex items-center justify-center shadow-md">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M9 4 7.17 6H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3.17L15 4H9Zm3 13a4 4 0 1 1 0-8 4 4 0 0 1 0 8Z" />
+                </svg>
+              </span>
+            </div>
+
+            <div class="flex-1 grid grid-cols-3 text-center">
+              <div>
+                <div class="text-[16px] font-semibold text-white">3</div>
+                <div class="text-[11px] font-mono-ui text-white/55">Posts</div>
+              </div>
+              <div>
+                <div class="text-[16px] font-semibold text-white">2</div>
+                <div class="text-[11px] font-mono-ui text-white/55">Followers</div>
+              </div>
+              <div>
+                <div class="text-[16px] font-semibold text-white">2</div>
+                <div class="text-[11px] font-mono-ui text-white/55">Following</div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div id="profile-handle-sub" class="text-[14px] font-semibold text-white">@chowhan_max</div>
+            <div id="profile-bio-text" class="text-[12.5px] text-white/55 mt-0.5">No bio yet.</div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <button class="lg-pill h-[44px] px-4 text-[13.5px] font-semibold text-white inline-flex items-center justify-center gap-2" onclick="openSettings()" type="button">
+              <svg class="w-[17px] h-[17px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M11 4H6a3 3 0 0 0-3 3v11a3 3 0 0 0 3 3h11a3 3 0 0 0 3-3v-5" />
+                <path d="M18.375 2.625a2.121 2.121 0 1 1 3 3L12.5 14.5l-4 1 1-4 8.875-8.875Z" />
+              </svg>
+              <span>Edit Profile</span>
+            </button>
+            <button class="lg-pill h-[44px] px-4 text-[13.5px] font-semibold text-white inline-flex items-center justify-center gap-2" onclick="openSubScreen('sub-photo')" type="button">
+              <svg class="w-[17px] h-[17px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                <circle cx="12" cy="13" r="4" />
+              </svg>
+              <span>Change Photo</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Profile Media Tabs -->
+      <div class="grid grid-cols-3 border-b border-white/10">
+        <button class="prof-tab py-2.5 flex items-center justify-center text-white border-b-2 border-white bg-transparent cursor-pointer" data-ptab="grid" type="button" aria-label="Posts grid">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" />
+            <rect x="3" y="14" width="7" height="7" /><rect x="14" y="14" width="7" height="7" />
+          </svg>
+        </button>
+        <button class="prof-tab py-2.5 flex items-center justify-center text-white/45 border-b-2 border-transparent bg-transparent cursor-pointer" data-ptab="reels" type="button" aria-label="Reels">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="23 7 16 12 23 17 23 7" /><rect x="1" y="5" width="15" height="14" rx="2" />
+          </svg>
+        </button>
+        <button class="prof-tab py-2.5 flex items-center justify-center text-white/45 border-b-2 border-transparent bg-transparent cursor-pointer" data-ptab="saved" type="button" aria-label="Saved">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M6.5 4.5A2.5 2.5 0 0 1 9 2h6a2.5 2.5 0 0 1 2.5 2.5v16.3a.7.7 0 0 1-1.12.56L12 18l-4.38 3.36a.7.7 0 0 1-1.12-.56V4.5Z" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Profile 3-Column Grid -->
+      <div id="profile-grid" class="grid grid-cols-3 gap-[3px] px-[2px]">
+        <div class="relative aspect-square overflow-hidden">
+          <img data-art="archRoom" alt="Post 1" class="art-img" />
+          <span class="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-md bg-black/65 text-[9.5px] font-mono-ui text-white">▶ 00:08</span>
+        </div>
+        <div class="relative aspect-square overflow-hidden">
+          <img data-art="archRoom2" alt="Post 2" class="art-img" />
+          <span class="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-md bg-black/65 text-[9.5px] font-mono-ui text-white">▶ 00:08</span>
+        </div>
+        <div class="relative aspect-square overflow-hidden bg-[#141418]">
+          <img data-art="darkClip" alt="Post 3" class="art-img" />
+          <span class="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-md bg-black/65 text-[9.5px] font-mono-ui text-white">▶ 00:03</span>
+        </div>
+      </div>
+      <div id="profile-saved-empty" class="hidden px-4 py-10 text-center text-[13px] font-mono-ui text-white/50">No saved posts yet</div>
+    </div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- SETTINGS AND ACTIVITY SCREEN                                          -->
+  <!-- ===================================================================== -->
+  <section id="modal-settings" class="modal-sheet" aria-hidden="true" aria-label="Settings and activity">
+    <div class="modal-inner">
+      <header class="lg-header flex items-center gap-3 px-4 py-3.5">
+        <button class="lg-pill w-9 h-9 flex items-center justify-center text-white" onclick="closeSettings()" aria-label="Back to Profile" type="button">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 12H5" /><path d="m12 19-7-7 7-7" />
+          </svg>
+        </button>
+        <h2 class="text-[18px] font-semibold tracking-tight text-white">Settings and activity</h2>
+      </header>
+
+      <div class="flex-1 overflow-y-auto px-3.5 pt-2 pb-8 flex flex-col gap-4 no-scrollbar">
+        <!-- Search -->
+        <div class="lg-card rounded-[18px] flex items-center gap-2.5 px-3.5 h-[44px]">
+          <svg class="w-4 h-4 text-white/55" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="7" /><path d="m20 20-3.8-3.8" />
+          </svg>
+          <input id="settings-search" type="text" class="flex-1 bg-transparent border-none outline-none text-[13.5px] text-white placeholder-white/45" placeholder="Search" />
+        </div>
+
+        <!-- Group 1: Your account -->
+        <div class="flex flex-col gap-1.5">
+          <span class="text-[11px] font-mono-ui text-white/55 px-1">Your account</span>
+          <div class="lg-card divide-y divide-white/10">
+            <button class="set-row w-full px-4 py-3.5 flex items-center justify-between text-left bg-transparent border-none text-white cursor-pointer" onclick="openSubScreen('sub-sessions')" type="button">
+              <div class="flex items-center gap-3.5">
+                <svg class="w-[18px] h-[18px] text-white/80 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="4" width="20" height="13" rx="2.5" />
+                  <path d="M8 21h8" /><path d="M12 17v4" />
+                </svg>
+                <div>
+                  <div class="text-[13.5px] font-medium">Where you're logged in</div>
+                  <div class="text-[11px] text-white/50">Manage connected devices &amp; locations</div>
+                </div>
+              </div>
+              <span id="settings-sessions-count" class="text-[12px] font-mono-ui text-white/60">13 &rsaquo;</span>
+            </button>
+
+            <button class="set-row w-full px-4 py-3.5 flex items-center justify-between text-left bg-transparent border-none text-white cursor-pointer" onclick="openSubScreen('sub-username')" type="button">
+              <div class="flex items-center gap-3.5">
+                <svg class="w-[18px] h-[18px] text-white/80 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="4" />
+                  <path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8" />
+                </svg>
+                <span class="text-[13.5px] font-medium">Edit Username</span>
+              </div>
+              <span id="settings-username-val" class="text-[12px] font-mono-ui text-white/60">@chowhan_max &rsaquo;</span>
+            </button>
+
+            <button class="set-row w-full px-4 py-3.5 flex items-center justify-between text-left bg-transparent border-none text-white cursor-pointer" onclick="openSubScreen('sub-bio')" type="button">
+              <div class="flex items-center gap-3.5">
+                <svg class="w-[18px] h-[18px] text-white/80 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M11 4H6a3 3 0 0 0-3 3v11a3 3 0 0 0 3 3h11a3 3 0 0 0 3-3v-5" />
+                  <path d="M18.375 2.625a2.121 2.121 0 1 1 3 3L12.5 14.5l-4 1 1-4 8.875-8.875Z" />
+                </svg>
+                <span class="text-[13.5px] font-medium">Edit bio</span>
+              </div>
+              <span class="text-white/55">&rsaquo;</span>
+            </button>
+
+            <button class="set-row w-full px-4 py-3.5 flex items-center justify-between text-left bg-transparent border-none text-white cursor-pointer" onclick="openSubScreen('sub-photo')" type="button">
+              <div class="flex items-center gap-3.5">
+                <svg class="w-[18px] h-[18px] text-white/80 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                  <circle cx="12" cy="13" r="4" />
+                </svg>
+                <span class="text-[13.5px] font-medium">Change profile photo</span>
+              </div>
+              <span class="text-white/55">&rsaquo;</span>
+            </button>
+
+            <button class="set-row w-full px-4 py-3.5 flex items-center justify-between text-left bg-transparent border-none text-white cursor-pointer" onclick="openSubScreen('sub-pin')" type="button">
+              <div class="flex items-center gap-3.5">
+                <svg class="w-[18px] h-[18px] text-white/80 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="7.5" cy="15.5" r="4.5" />
+                  <path d="m21 2-9.6 9.6" /><path d="m15.5 7.5 3 3L22 7l-3-3" />
+                </svg>
+                <span class="text-[13.5px] font-medium">Change Secret PIN</span>
+              </div>
+              <span class="text-white/55">&rsaquo;</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Group 2: How you use Monogram -->
+        <div class="flex flex-col gap-1.5">
+          <span class="text-[11px] font-mono-ui text-white/55 px-1">How you use Monogram</span>
+          <div class="lg-card divide-y divide-white/10">
+            <button class="set-row w-full px-4 py-3.5 flex items-center justify-between text-left bg-transparent border-none text-white cursor-pointer" onclick="openSubScreen('sub-saved')" type="button">
+              <div class="flex items-center gap-3.5">
+                <svg class="w-[18px] h-[18px] text-white/80 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M6.5 4.5A2.5 2.5 0 0 1 9 2h6a2.5 2.5 0 0 1 2.5 2.5v16.3a.7.7 0 0 1-1.12.56L12 18l-4.38 3.36a.7.7 0 0 1-1.12-.56V4.5Z" />
+                </svg>
+                <span class="text-[13.5px] font-medium">Saved</span>
+              </div>
+              <span id="settings-saved-count" class="text-[12px] font-mono-ui text-white/60">2 &rsaquo;</span>
+            </button>
+
+            <button class="set-row w-full px-4 py-3.5 flex items-center justify-between text-left bg-transparent border-none text-white cursor-pointer" onclick="openSubScreen('sub-archive')" type="button">
+              <div class="flex items-center gap-3.5">
+                <svg class="w-[18px] h-[18px] text-white/80 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="3" width="20" height="5" rx="1.5" />
+                  <path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8" />
+                  <path d="M10 12h4" />
+                </svg>
+                <span class="text-[13.5px] font-medium">Archive</span>
+              </div>
+              <span class="text-[12px] font-mono-ui text-white/60">1 &rsaquo;</span>
+            </button>
+
+            <button class="set-row w-full px-4 py-3.5 flex items-center justify-between text-left bg-transparent border-none text-white cursor-pointer" onclick="openSubScreen('sub-activity')" type="button">
+              <div class="flex items-center gap-3.5">
+                <svg class="w-[18px] h-[18px] text-white/80 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="18" height="18" rx="4.5" />
+                  <path d="M8 16v-3.5" /><path d="M12 16V8.5" /><path d="M16 16v-5.5" />
+                </svg>
+                <span class="text-[13.5px] font-medium">Your activity</span>
+              </div>
+              <span class="text-white/55">&rsaquo;</span>
+            </button>
+
+            <div class="set-row w-full px-4 py-3.5 flex items-center justify-between">
+              <div class="flex items-center gap-3.5">
+                <svg class="w-[18px] h-[18px] text-white/80 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                  <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                </svg>
+                <div>
+                  <div class="text-[13.5px] font-medium">Notifications</div>
+                  <div class="text-[11px] text-white/50">Likes, comments &amp; new followers</div>
+                </div>
+              </div>
+              <button class="lg-switch on" onclick="this.classList.toggle('on')" aria-label="Toggle notifications" type="button"></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Group 3: Who can see your content -->
+        <div class="flex flex-col gap-1.5">
+          <span class="text-[11px] font-mono-ui text-white/55 px-1">Who can see your content</span>
+          <div class="lg-card divide-y divide-white/10">
+            <div class="set-row w-full px-4 py-3.5 flex items-center justify-between">
+              <div class="flex items-center gap-3.5">
+                <svg class="w-[18px] h-[18px] text-white/80 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="4" y="11" width="16" height="10" rx="2.5" />
+                  <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+                </svg>
+                <div>
+                  <div class="text-[13.5px] font-medium">Profile privacy</div>
+                  <div id="privacy-sub" class="text-[11px] text-white/50">Public</div>
+                </div>
+              </div>
+              <button class="lg-switch" onclick="this.classList.toggle('on'); document.getElementById('privacy-sub').textContent = this.classList.contains('on') ? 'Private' : 'Public';" aria-label="Toggle privacy" type="button"></button>
+            </div>
+
+            <button class="set-row w-full px-4 py-3.5 flex items-center justify-between text-left bg-transparent border-none text-white cursor-pointer" onclick="openSubScreen('sub-close-friends')" type="button">
+              <div class="flex items-center gap-3.5">
+                <svg class="w-[18px] h-[18px] text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 2.8l2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 16.7l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 2.8Z" />
+                </svg>
+                <span class="text-[13.5px] font-medium">Close Friends</span>
+              </div>
+              <span id="settings-cf-count" class="text-[12px] font-mono-ui text-white/60">1 &rsaquo;</span>
+            </button>
+
+            <button class="set-row w-full px-4 py-3.5 flex items-center justify-between text-left bg-transparent border-none text-white cursor-pointer" onclick="openSubScreen('sub-blocked')" type="button">
+              <div class="flex items-center gap-3.5">
+                <svg class="w-[18px] h-[18px] text-white/80 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="m5.7 5.7 12.6 12.6" />
+                </svg>
+                <span class="text-[13.5px] font-medium">Blocked</span>
+              </div>
+              <span id="settings-blocked-count" class="text-[12px] font-mono-ui text-white/60">0 &rsaquo;</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Group 4: Your app and media -->
+        <div class="flex flex-col gap-1.5">
+          <span class="text-[11px] font-mono-ui text-white/55 px-1">Your app and media</span>
+          <div class="lg-card">
+            <div class="set-row w-full px-4 py-3.5 flex items-center justify-between">
+              <div class="flex items-center gap-3.5">
+                <svg class="w-[18px] h-[18px] text-white/80 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z" />
+                </svg>
+                <div>
+                  <div class="text-[13.5px] font-medium">Appearance</div>
+                  <div id="appearance-sub" class="text-[11px] text-white/50">AMOLED Black</div>
+                </div>
+              </div>
+              <button class="lg-switch on" onclick="this.classList.toggle('on'); toggleAmoledTint(this.classList.contains('on'));" aria-label="Toggle appearance" type="button"></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Group 5: Login -->
+        <div class="flex flex-col gap-1.5">
+          <span class="text-[11px] font-mono-ui text-white/55 px-1">Login</span>
+          <button class="set-row lg-card w-full px-4 py-3.5 flex items-center gap-3.5 text-left border-none text-[#ff4d5e] font-medium text-[14px] cursor-pointer" onclick="showToast('Logged out')" type="button">
+            <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+              <polyline points="16 17 21 12 16 7" />
+              <line x1="21" y1="12" x2="9" y2="12" />
+            </svg>
+            <span>Log Out</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SUB-SCREEN 1: WHERE YOU'RE LOGGED IN                                  -->
+  <!-- ===================================================================== -->
+  <section id="sub-sessions" class="modal-sheet" aria-hidden="true">
+    <div class="modal-inner">
+      <header class="lg-header flex items-center gap-3 px-4 py-3.5">
+        <button class="lg-pill w-9 h-9 flex items-center justify-center text-white" onclick="closeSubScreen()" aria-label="Back" type="button">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5" /><path d="m12 19-7-7 7-7" /></svg>
+        </button>
+        <h2 class="text-[18px] font-semibold tracking-tight text-white">Where you're logged in</h2>
+      </header>
+      <div class="flex-1 overflow-y-auto px-3.5 pt-2 pb-8 flex flex-col gap-3.5 no-scrollbar">
+        <div class="lg-card p-4 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3.5">
+            <div class="w-10 h-10 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center text-white shrink-0">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="2.5" /><path d="M11 18h2" /></svg>
+            </div>
+            <div>
+              <div class="text-[14px] font-semibold text-white">Android Mobile • This device</div>
+              <div class="text-[11.5px] font-mono-ui text-emerald-400 mt-0.5">Active now • Bengaluru, IN</div>
+            </div>
+          </div>
+        </div>
+
+        <span class="text-[11px] font-mono-ui text-white/55 px-1">Other active sessions</span>
+        <div id="sessions-list" class="lg-card divide-y divide-white/10">
+          <div class="session-item px-4 py-3.5 flex items-center justify-between gap-3">
+            <div>
+              <div class="text-[13.5px] font-medium text-white">Chrome on macOS</div>
+              <div class="text-[11px] font-mono-ui text-white/50">2h ago • Tumakuru, IN</div>
+            </div>
+            <button class="lg-pill px-3.5 py-1.5 text-[11.5px] text-white/85" onclick="revokeSession(this)" type="button">Log out</button>
+          </div>
+          <div class="session-item px-4 py-3.5 flex items-center justify-between gap-3">
+            <div>
+              <div class="text-[13.5px] font-medium text-white">Safari on iPad Pro</div>
+              <div class="text-[11px] font-mono-ui text-white/50">Yesterday • Mumbai, IN</div>
+            </div>
+            <button class="lg-pill px-3.5 py-1.5 text-[11.5px] text-white/85" onclick="revokeSession(this)" type="button">Log out</button>
+          </div>
+          <div class="session-item px-4 py-3.5 flex items-center justify-between gap-3">
+            <div>
+              <div class="text-[13.5px] font-medium text-white">Monogram Desktop Proxy</div>
+              <div class="text-[11px] font-mono-ui text-white/50">3d ago • Private Node</div>
+            </div>
+            <button class="lg-pill px-3.5 py-1.5 text-[11.5px] text-white/85" onclick="revokeSession(this)" type="button">Log out</button>
+          </div>
+        </div>
+
+        <button class="lg-pill w-full h-[46px] text-[13px] font-semibold text-[#ff4d5e]" onclick="revokeAllSessions()" type="button">
+          Log out of all other sessions
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SUB-SCREEN 2: EDIT USERNAME                                           -->
+  <!-- ===================================================================== -->
+  <section id="sub-username" class="modal-sheet" aria-hidden="true">
+    <div class="modal-inner">
+      <header class="lg-header flex items-center justify-between px-4 py-3.5">
+        <div class="flex items-center gap-3">
+          <button class="lg-pill w-9 h-9 flex items-center justify-center text-white" onclick="closeSubScreen()" aria-label="Back" type="button">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5" /><path d="m12 19-7-7 7-7" /></svg>
+          </button>
+          <h2 class="text-[18px] font-semibold tracking-tight text-white">Edit Username</h2>
+        </div>
+        <button class="lg-pill active-bright px-4 py-1.5 text-[12.5px] font-semibold" onclick="saveUsername()" type="button">Save</button>
+      </header>
+      <div class="flex-1 overflow-y-auto px-3.5 pt-2 pb-8 flex flex-col gap-3.5 no-scrollbar">
+        <div class="lg-card p-4 flex flex-col gap-3">
+          <label class="text-[11.5px] font-mono-ui text-white/60" for="edit-username-input">Unique Handle</label>
+          <div class="sub-input flex items-center gap-2 px-3.5 h-[48px]">
+            <span class="font-mono-ui text-white/50 text-[15px]">@</span>
+            <input id="edit-username-input" type="text" value="chowhan_max" class="flex-1 bg-transparent border-none outline-none text-[14.5px] text-white" autocomplete="off" autocapitalize="none" />
+            <span class="text-[11px] font-mono-ui text-emerald-400">Available</span>
+          </div>
+          <p class="text-[11.5px] font-mono-ui text-white/50 leading-relaxed">
+            Your Monogram handle is permanent on the ledger and updates across your profile, reels, and direct messages.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SUB-SCREEN 3: EDIT BIO                                                -->
+  <!-- ===================================================================== -->
+  <section id="sub-bio" class="modal-sheet" aria-hidden="true">
+    <div class="modal-inner">
+      <header class="lg-header flex items-center justify-between px-4 py-3.5">
+        <div class="flex items-center gap-3">
+          <button class="lg-pill w-9 h-9 flex items-center justify-center text-white" onclick="closeSubScreen()" aria-label="Back" type="button">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5" /><path d="m12 19-7-7 7-7" /></svg>
+          </button>
+          <h2 class="text-[18px] font-semibold tracking-tight text-white">Edit bio</h2>
+        </div>
+        <button class="lg-pill active-bright px-4 py-1.5 text-[12.5px] font-semibold" onclick="saveBio()" type="button">Save</button>
+      </header>
+      <div class="flex-1 overflow-y-auto px-3.5 pt-2 pb-8 flex flex-col gap-3.5 no-scrollbar">
+        <div class="lg-card p-4 flex flex-col gap-3">
+          <div class="flex items-center justify-between">
+            <span class="text-[11.5px] font-mono-ui text-white/60">Profile Bio</span>
+            <span id="bio-char-count" class="text-[11px] font-mono-ui text-white/50">0 / 150</span>
+          </div>
+          <textarea id="edit-bio-input" rows="4" maxlength="150" class="sub-input w-full p-3.5 text-[14px] resize-none" placeholder="Write a minimal bio about your visual journal..."></textarea>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button class="lg-pill px-3 py-1.5 text-[11.5px] font-mono-ui text-white/85" onclick="setBioPreset('Minimal visual journal • 3D Liquid Optics')" type="button">+ Visual Journal</button>
+            <button class="lg-pill px-3 py-1.5 text-[11.5px] font-mono-ui text-white/85" onclick="setBioPreset('Architecture, dusk light & FLUX 3 studies.')" type="button">+ Architecture</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SUB-SCREEN 4: CHANGE PROFILE PHOTO                                    -->
+  <!-- ===================================================================== -->
+  <section id="sub-photo" class="modal-sheet" aria-hidden="true">
+    <div class="modal-inner">
+      <header class="lg-header flex items-center justify-between px-4 py-3.5">
+        <div class="flex items-center gap-3">
+          <button class="lg-pill w-9 h-9 flex items-center justify-center text-white" onclick="closeSubScreen()" aria-label="Back" type="button">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5" /><path d="m12 19-7-7 7-7" /></svg>
+          </button>
+          <h2 class="text-[18px] font-semibold tracking-tight text-white">Change profile photo</h2>
+        </div>
+        <button class="lg-pill active-bright px-4 py-1.5 text-[12.5px] font-semibold" onclick="closeSubScreen(); showToast('Profile photo updated')" type="button">Done</button>
+      </header>
+      <div class="flex-1 overflow-y-auto px-3.5 pt-3 pb-8 flex flex-col gap-4 no-scrollbar">
+        <div class="lg-card p-6 flex flex-col items-center gap-4">
+          <div class="w-[104px] h-[104px] rounded-full bg-white/[0.08] border border-white/25 flex items-center justify-center text-4xl font-medium text-white overflow-hidden">
+            <img id="photo-preview-img" alt="Preview avatar" class="hidden w-full h-full object-cover" />
+            <span id="photo-preview-letter">C</span>
+          </div>
+          <div class="text-[12.5px] font-mono-ui text-white/60">Select a studio avatar or initial</div>
+          <div class="grid grid-cols-4 gap-3 w-full pt-1">
+            <button class="aspect-square rounded-full bg-white/10 border border-white/25 flex items-center justify-center text-lg font-semibold text-white cursor-pointer" onclick="applyAvatarChoice(null)" type="button">C</button>
+            <button class="aspect-square rounded-full overflow-hidden border border-white/25 p-0 cursor-pointer" onclick="applyAvatarChoice('archRoom')" type="button"><img data-art="archRoom" alt="Avatar 1" class="art-img" /></button>
+            <button class="aspect-square rounded-full overflow-hidden border border-white/25 p-0 cursor-pointer" onclick="applyAvatarChoice('archRoom2')" type="button"><img data-art="archRoom2" alt="Avatar 2" class="art-img" /></button>
+            <button class="aspect-square rounded-full overflow-hidden border border-white/25 p-0 cursor-pointer" onclick="applyAvatarChoice('darkClip')" type="button"><img data-art="darkClip" alt="Avatar 3" class="art-img" /></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SUB-SCREEN 5: CHANGE SECRET PIN                                       -->
+  <!-- ===================================================================== -->
+  <section id="sub-pin" class="modal-sheet" aria-hidden="true">
+    <div class="modal-inner">
+      <header class="lg-header flex items-center gap-3 px-4 py-3.5">
+        <button class="lg-pill w-9 h-9 flex items-center justify-center text-white" onclick="closeSubScreen()" aria-label="Back" type="button">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5" /><path d="m12 19-7-7 7-7" /></svg>
+        </button>
+        <h2 class="text-[18px] font-semibold tracking-tight text-white">Change Secret PIN</h2>
+      </header>
+      <div class="flex-1 overflow-y-auto px-3.5 pt-3 pb-8 flex flex-col gap-4 no-scrollbar">
+        <div class="lg-card p-5 flex flex-col items-center gap-4 text-center">
+          <div class="w-11 h-11 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center text-white">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7.5" cy="15.5" r="4.5" /><path d="m21 2-9.6 9.6" /><path d="m15.5 7.5 3 3L22 7l-3-3" /></svg>
+          </div>
+          <div>
+            <div id="pin-step-title" class="text-[15px] font-semibold text-white">Enter new 4-digit Secret PIN</div>
+            <div class="text-[11.5px] font-mono-ui text-white/50 mt-1">Used to lock private drafts &amp; encrypted sessions</div>
+          </div>
+          <div class="flex items-center gap-3.5 py-2">
+            <span class="pin-dot w-3.5 h-3.5 rounded-full border border-white/35 bg-transparent transition-all"></span>
+            <span class="pin-dot w-3.5 h-3.5 rounded-full border border-white/35 bg-transparent transition-all"></span>
+            <span class="pin-dot w-3.5 h-3.5 rounded-full border border-white/35 bg-transparent transition-all"></span>
+            <span class="pin-dot w-3.5 h-3.5 rounded-full border border-white/35 bg-transparent transition-all"></span>
+          </div>
+          <div class="grid grid-cols-3 gap-2.5 w-full max-w-[260px] pt-1">
+            <button class="lg-pill h-12 text-[17px] font-semibold text-white" onclick="pressPinDigit('1')" type="button">1</button>
+            <button class="lg-pill h-12 text-[17px] font-semibold text-white" onclick="pressPinDigit('2')" type="button">2</button>
+            <button class="lg-pill h-12 text-[17px] font-semibold text-white" onclick="pressPinDigit('3')" type="button">3</button>
+            <button class="lg-pill h-12 text-[17px] font-semibold text-white" onclick="pressPinDigit('4')" type="button">4</button>
+            <button class="lg-pill h-12 text-[17px] font-semibold text-white" onclick="pressPinDigit('5')" type="button">5</button>
+            <button class="lg-pill h-12 text-[17px] font-semibold text-white" onclick="pressPinDigit('6')" type="button">6</button>
+            <button class="lg-pill h-12 text-[17px] font-semibold text-white" onclick="pressPinDigit('7')" type="button">7</button>
+            <button class="lg-pill h-12 text-[17px] font-semibold text-white" onclick="pressPinDigit('8')" type="button">8</button>
+            <button class="lg-pill h-12 text-[17px] font-semibold text-white" onclick="pressPinDigit('9')" type="button">9</button>
+            <div></div>
+            <button class="lg-pill h-12 text-[17px] font-semibold text-white" onclick="pressPinDigit('0')" type="button">0</button>
+            <button class="lg-pill h-12 text-[13px] font-mono-ui text-white/75" onclick="clearPinDigits()" type="button">CLR</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SUB-SCREEN 6: SAVED                                                   -->
+  <!-- ===================================================================== -->
+  <section id="sub-saved" class="modal-sheet" aria-hidden="true">
+    <div class="modal-inner">
+      <header class="lg-header flex items-center gap-3 px-4 py-3.5">
+        <button class="lg-pill w-9 h-9 flex items-center justify-center text-white" onclick="closeSubScreen()" aria-label="Back" type="button">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5" /><path d="m12 19-7-7 7-7" /></svg>
+        </button>
+        <h2 class="text-[18px] font-semibold tracking-tight text-white">Saved</h2>
+      </header>
+      <div class="flex-1 overflow-y-auto px-3.5 pt-2 pb-8 flex flex-col gap-3 no-scrollbar">
+        <div class="lg-card p-3 grid grid-cols-2 gap-2.5">
+          <div class="relative aspect-square rounded-[18px] overflow-hidden border border-white/15">
+            <img data-art="archRoom" alt="Saved item 1" class="art-img" />
+            <span class="absolute bottom-2 left-2 px-2 py-0.5 rounded-full bg-black/65 text-[10px] font-mono-ui text-white">All Posts</span>
+          </div>
+          <div class="relative aspect-square rounded-[18px] overflow-hidden border border-white/15">
+            <img data-art="archRoom2" alt="Saved item 2" class="art-img" />
+            <span class="absolute bottom-2 left-2 px-2 py-0.5 rounded-full bg-black/65 text-[10px] font-mono-ui text-white">Architecture</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SUB-SCREEN 7: ARCHIVE                                                 -->
+  <!-- ===================================================================== -->
+  <section id="sub-archive" class="modal-sheet" aria-hidden="true">
+    <div class="modal-inner">
+      <header class="lg-header flex items-center gap-3 px-4 py-3.5">
+        <button class="lg-pill w-9 h-9 flex items-center justify-center text-white" onclick="closeSubScreen()" aria-label="Back" type="button">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5" /><path d="m12 19-7-7 7-7" /></svg>
+        </button>
+        <h2 class="text-[18px] font-semibold tracking-tight text-white">Archive</h2>
+      </header>
+      <div class="flex-1 overflow-y-auto px-3.5 pt-2 pb-8 flex flex-col gap-3 no-scrollbar">
+        <div class="lg-card p-3.5 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <img data-art="darkClip" alt="Archived story" class="w-14 h-14 rounded-2xl object-cover border border-white/20" />
+            <div>
+              <div class="text-[13.5px] font-semibold text-white">24h Story Archive</div>
+              <div class="text-[11px] font-mono-ui text-white/55">04 Dec 2026 • Only visible to you</div>
+            </div>
+          </div>
+          <button class="lg-pill px-3.5 py-1.5 text-[11.5px] font-medium text-white" onclick="showToast('Restored to profile')" type="button">Restore</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SUB-SCREEN 8: YOUR ACTIVITY                                           -->
+  <!-- ===================================================================== -->
+  <section id="sub-activity" class="modal-sheet" aria-hidden="true">
+    <div class="modal-inner">
+      <header class="lg-header flex items-center gap-3 px-4 py-3.5">
+        <button class="lg-pill w-9 h-9 flex items-center justify-center text-white" onclick="closeSubScreen()" aria-label="Back" type="button">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5" /><path d="m12 19-7-7 7-7" /></svg>
+        </button>
+        <h2 class="text-[18px] font-semibold tracking-tight text-white">Your activity</h2>
+      </header>
+      <div class="flex-1 overflow-y-auto px-3.5 pt-2 pb-8 flex flex-col gap-3.5 no-scrollbar">
+        <div class="lg-card p-4 flex flex-col gap-3">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-mono-ui uppercase tracking-widest text-white/55">Daily Average</span>
+            <span class="text-[11px] font-mono-ui text-emerald-400">-12% vs last week</span>
+          </div>
+          <div class="text-[28px] font-semibold tracking-tight text-white">42m</div>
+          <div class="grid grid-cols-7 gap-2 items-end h-24 pt-2">
+            <div class="flex flex-col items-center gap-1.5"><div class="w-full h-12 rounded-full bg-white/30"></div><span class="text-[10px] font-mono-ui text-white/50">M</span></div>
+            <div class="flex flex-col items-center gap-1.5"><div class="w-full h-16 rounded-full bg-white/55"></div><span class="text-[10px] font-mono-ui text-white/50">T</span></div>
+            <div class="flex flex-col items-center gap-1.5"><div class="w-full h-10 rounded-full bg-white/25"></div><span class="text-[10px] font-mono-ui text-white/50">W</span></div>
+            <div class="flex flex-col items-center gap-1.5"><div class="w-full h-20 rounded-full bg-white"></div><span class="text-[10px] font-mono-ui text-white">T</span></div>
+            <div class="flex flex-col items-center gap-1.5"><div class="w-full h-14 rounded-full bg-white/45"></div><span class="text-[10px] font-mono-ui text-white/50">F</span></div>
+            <div class="flex flex-col items-center gap-1.5"><div class="w-full h-9 rounded-full bg-white/25"></div><span class="text-[10px] font-mono-ui text-white/50">S</span></div>
+            <div class="flex flex-col items-center gap-1.5"><div class="w-full h-15 rounded-full bg-white/60"></div><span class="text-[10px] font-mono-ui text-white/50">S</span></div>
+          </div>
+        </div>
+        <div class="lg-card divide-y divide-white/10">
+          <div class="px-4 py-3.5 flex items-center justify-between">
+            <span class="text-[13.5px] font-medium text-white">Likes given</span>
+            <span class="text-[12px] font-mono-ui text-white/60">148</span>
+          </div>
+          <div class="px-4 py-3.5 flex items-center justify-between">
+            <span class="text-[13.5px] font-medium text-white">Comments posted</span>
+            <span class="text-[12px] font-mono-ui text-white/60">24</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SUB-SCREEN 9: CLOSE FRIENDS                                           -->
+  <!-- ===================================================================== -->
+  <section id="sub-close-friends" class="modal-sheet" aria-hidden="true">
+    <div class="modal-inner">
+      <header class="lg-header flex items-center gap-3 px-4 py-3.5">
+        <button class="lg-pill w-9 h-9 flex items-center justify-center text-white" onclick="closeSubScreen()" aria-label="Back" type="button">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5" /><path d="m12 19-7-7 7-7" /></svg>
+        </button>
+        <h2 class="text-[18px] font-semibold tracking-tight text-white">Close Friends</h2>
+      </header>
+      <div class="flex-1 overflow-y-auto px-3.5 pt-2 pb-8 flex flex-col gap-3 no-scrollbar">
+        <div class="lg-card divide-y divide-white/10">
+          <div class="px-4 py-3.5 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-full bg-white/10 border border-white/20 flex items-center justify-center text-xs font-semibold text-white">D</div>
+              <div>
+                <div class="text-[13.5px] font-semibold text-white">@darshanprabhut</div>
+                <div class="text-[11px] font-mono-ui text-emerald-400">In Close Friends</div>
+              </div>
+            </div>
+            <button class="cf-toggle lg-pill active-bright px-3.5 py-1.5 text-[12px] font-semibold" onclick="toggleCloseFriend(this)" type="button">Added</button>
+          </div>
+          <div class="px-4 py-3.5 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-full bg-white/10 border border-white/20 flex items-center justify-center text-xs font-semibold text-white">C</div>
+              <div>
+                <div class="text-[13.5px] font-semibold text-white">@chandana</div>
+                <div class="text-[11px] font-mono-ui text-white/50">Follower</div>
+              </div>
+            </div>
+            <button class="cf-toggle lg-pill px-3.5 py-1.5 text-[12px] font-medium text-white" onclick="toggleCloseFriend(this)" type="button">Add</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SUB-SCREEN 10: BLOCKED                                                -->
+  <!-- ===================================================================== -->
+  <section id="sub-blocked" class="modal-sheet" aria-hidden="true">
+    <div class="modal-inner">
+      <header class="lg-header flex items-center gap-3 px-4 py-3.5">
+        <button class="lg-pill w-9 h-9 flex items-center justify-center text-white" onclick="closeSubScreen()" aria-label="Back" type="button">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5" /><path d="m12 19-7-7 7-7" /></svg>
+        </button>
+        <h2 class="text-[18px] font-semibold tracking-tight text-white">Blocked</h2>
+      </header>
+      <div class="flex-1 overflow-y-auto px-3.5 pt-2 pb-8 flex flex-col gap-3 no-scrollbar">
+        <div class="lg-card p-6 text-center flex flex-col items-center gap-2">
+          <svg class="w-8 h-8 text-white/55" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9" /><path d="m5.7 5.7 12.6 12.6" /></svg>
+          <div class="text-[14px] font-semibold text-white">No blocked accounts</div>
+          <div class="text-[12px] text-white/55">Accounts you block won't be able to find your profile or posts on Monogram.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- WEBGL 3D CLEAR LIQUID GLASS SHADERS                                   -->
+  <!-- ===================================================================== -->
+  <script id="bg-vs" type="x-shader/x-vertex">
+    attribute vec2 a_pos;
+    void main() {
+      gl_Position = vec4(a_pos, 0.0, 1.0);
+    }
+  </script>
+
+  <script id="bg-fs" type="x-shader/x-fragment">
+    precision highp float;
+
+    uniform vec2 u_res;
+    uniform float u_dpr;
+    uniform float u_time;
+    uniform float u_bgBoost;
+    uniform int u_count;
+    uniform vec4 u_rects[16];
+    uniform vec4 u_props[16];
+
+    vec3 acesToneMap(vec3 x) {
+      const float a = 2.51;
+      const float b = 0.03;
+      const float c = 2.43;
+      const float d = 0.59;
+      const float e = 0.14;
+      return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
+    }
+
+    float hash12(vec2 p) {
+      vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+      p3 += dot(p3, p3.yzx + 33.33);
+      return fract((p3.x + p3.y) * p3.z);
+    }
+
+    vec3 sampleBackground(vec2 uv, float t) {
+      return vec3(0.014, 0.015, 0.019) * u_bgBoost;
+    }
+
+    vec3 sampleStudioEnv(vec3 R) {
+      vec3 env = vec3(0.032, 0.034, 0.042);
+
+      vec3 softboxDir1 = normalize(vec3(-0.48, -0.72, 0.50));
+      env += vec3(1.52, 1.49, 1.46) * smoothstep(0.72, 0.96, dot(R, softboxDir1));
+
+      float strip = exp(-pow((R.y + 0.58 - R.x * 0.22) * 14.0, 2.0)) * smoothstep(-0.2, 0.5, R.z);
+      env += vec3(1.10, 1.06, 1.02) * strip * 0.78;
+
+      vec3 softboxDir2 = normalize(vec3(0.62, 0.58, 0.52));
+      env += vec3(0.95, 0.96, 1.04) * smoothstep(0.76, 0.97, dot(R, softboxDir2)) * 0.84;
+
+      vec3 sideLight = normalize(vec3(-0.85, 0.15, 0.50));
+      env += vec3(0.84, 0.92, 1.15) * smoothstep(0.80, 0.98, dot(R, sideLight)) * 0.64;
+
+      return env;
+    }
+
+    float sdGlassSlab(vec3 p, vec3 halfExt, float cornerR, float bevelR) {
+      vec2 q2 = abs(p.xy) - (halfExt.xy - cornerR);
+      float d2 = length(max(q2, 0.0)) + min(max(q2.x, q2.y), 0.0) - cornerR;
+      vec2 w = vec2(d2 + bevelR, abs(p.z) - (halfExt.z - bevelR));
+      float d = length(max(w, 0.0)) + min(max(w.x, w.y), 0.0) - bevelR;
+      vec2 nr = p.xy / max(halfExt.xy, vec2(0.01));
+      d -= 0.0018 * max(0.0, 1.0 - dot(nr, nr) * 0.75);
+      return d;
+    }
+
+    vec3 calcNormal(vec3 p, vec3 halfExt, float cornerR, float bevelR) {
+      vec2 e = vec2(0.0015, 0.0);
+      return normalize(vec3(
+        sdGlassSlab(p + e.xyy, halfExt, cornerR, bevelR) - sdGlassSlab(p - e.xyy, halfExt, cornerR, bevelR),
+        sdGlassSlab(p + e.yxy, halfExt, cornerR, bevelR) - sdGlassSlab(p - e.yxy, halfExt, cornerR, bevelR),
+        sdGlassSlab(p + e.yyx, halfExt, cornerR, bevelR) - sdGlassSlab(p - e.yyx, halfExt, cornerR, bevelR)
+      ));
+    }
+
+    vec2 rayToBgUV(vec3 ro, vec3 rd, float bgZ, float S, float minDim, vec2 elCenter, vec2 cssViewport) {
+      float tBg = (bgZ - ro.z) / min(rd.z, -0.05);
+      vec2 hitCss = elCenter + (ro.xy + rd.xy * tBg) * S;
+      return vec2(
+        (hitCss.x - cssViewport.x * 0.5) / minDim,
+        -(hitCss.y - cssViewport.y * 0.5) / minDim
+      );
+    }
+
+    vec3 traceGlassChannel(
+      vec3 hitPos, vec3 rd, vec3 Nfront, float ior, vec3 halfExt, float cornerR,
+      float bevelR, float bgZ, float S, float minDim, vec2 elCenter, vec2 cssViewport, out float travelDist
+    ) {
+      vec3 rdIn = refract(rd, Nfront, 1.0 / ior);
+      if (length(rdIn) < 0.001) rdIn = reflect(rd, Nfront);
+      rdIn = normalize(rdIn);
+
+      if (abs(Nfront.z) > 0.992) {
+        travelDist = (hitPos.z + halfExt.z) / max(-rdIn.z, 0.15);
+        vec3 pBack = hitPos + rdIn * travelDist;
+        return sampleBackground(rayToBgUV(pBack, rd, bgZ, S, minDim, elCenter, cssViewport), u_time);
+      }
+
+      vec3 pIn = hitPos + rdIn * 0.008;
+      float tIn = 0.008;
+      for (int k = 0; k < 16; k++) {
+        float dInside = -sdGlassSlab(pIn, halfExt, cornerR, bevelR);
+        if (dInside < 0.0015) break;
+        float stepLen = max(dInside, 0.003);
+        tIn += stepLen;
+        pIn += rdIn * stepLen;
+        if (tIn > 0.90) break;
+      }
+      travelDist = tIn;
+
+      vec3 Nback = -calcNormal(pIn, halfExt, cornerR, bevelR);
+      vec3 rdOut = refract(rdIn, Nback, ior);
+
+      if (length(rdOut) < 0.001) {
+        vec3 tirDir = reflect(rdIn, Nback);
+        vec2 uvTir = rayToBgUV(pIn, normalize(vec3(tirDir.xy, -abs(tirDir.z) - 0.35)), bgZ, S, minDim, elCenter, cssViewport);
+        return sampleBackground(uvTir, u_time) * 0.85 + sampleStudioEnv(tirDir) * 0.55;
+      }
+
+      rdOut = normalize(rdOut);
+      return sampleBackground(rayToBgUV(pIn, rdOut, bgZ, S, minDim, elCenter, cssViewport), u_time);
+    }
+
+    void main() {
+      vec2 cssViewport = u_res / u_dpr;
+      vec2 cssFrag = vec2(gl_FragCoord.x / u_dpr, (u_res.y - gl_FragCoord.y) / u_dpr);
+      float minDim = min(cssViewport.x, cssViewport.y);
+
+      vec2 bgUV = vec2(
+        (cssFrag.x - cssViewport.x * 0.5) / minDim,
+        -(cssFrag.y - cssViewport.y * 0.5) / minDim
+      );
+
+      vec3 col = sampleBackground(bgUV, u_time);
+
+      float S = 140.0;
+      float persp = 1200.0 / S;
+      float uRefract  = 1.15;
+      float uDepth    = 1.10;
+      float uSpecular = 1.75;
+
+      for (int i = 0; i < 16; i++) {
+        if (i >= u_count) break;
+
+        vec2 elCenter  = u_rects[i].xy;
+        vec2 halfSz    = u_rects[i].zw;
+        float cornerPx = min(u_props[i].x, min(halfSz.x, halfSz.y));
+        float press    = u_props[i].y;
+        float thickMul = u_props[i].w;
+
+        vec2 rel = cssFrag - elCenter;
+        if (abs(rel.x) > halfSz.x + 24.0 || abs(rel.y) > halfSz.y + 24.0) continue;
+
+        float scale = 1.0 - 0.035 * press;
+        vec2 effHalfPx = halfSz * scale;
+        float effCornerPx = min(cornerPx * scale, min(effHalfPx.x, effHalfPx.y));
+
+        float minSide = min(effHalfPx.x, effHalfPx.y);
+        float baseThickPx = clamp(minSide * 0.44, 7.5, 18.5) * thickMul;
+        float thickness = ((baseThickPx - 1.8 * press) * uDepth) / S;
+        float cornerR   = effCornerPx / S;
+        float bevelR    = min(thickness * 0.94, min(minSide * 0.50, baseThickPx * 0.90 * uDepth) / S);
+        vec3 halfExt    = vec3(effHalfPx.x / S, effHalfPx.y / S, thickness);
+        float bgZ       = -thickness - (0.38 - 0.08 * press);
+
+        vec3 ro = vec3(0.0, 0.0, persp);
+        vec3 rd = normalize(vec3(rel.x / S, rel.y / S, -persp));
+
+        // Physical drop shadow + caustic ring
+        {
+          float tShadow = (bgZ - ro.z) / rd.z;
+          vec2 pShadow = ro.xy + rd.xy * tShadow + vec2(0.030, -0.068);
+          vec2 qs = abs(pShadow) - (halfExt.xy - cornerR);
+          float ds = length(max(qs, 0.0)) + min(max(qs.x, qs.y), 0.0) - cornerR;
+
+          float shadow = smoothstep(0.16, -0.04, ds) * 0.55;
+          float clearTransmit = smoothstep(0.02, -0.15, ds) * 0.58;
+          float causticRing = exp(-pow((ds + 0.035) * 18.0, 2.0)) * 0.25;
+
+          col *= (1.0 - shadow * (1.0 - clearTransmit));
+          col += col * causticRing + vec3(0.055, 0.058, 0.072) * causticRing;
+        }
+
+        // Sphere trace 3D clear glass slab
+        float t = max(0.0, (halfExt.z + 0.16 - ro.z) / rd.z);
+        bool hit = false;
+        vec3 hitPos = vec3(0.0);
+
+        for (int s = 0; s < 26; s++) {
+          vec3 p = ro + rd * t;
+          float d = sdGlassSlab(p, halfExt, cornerR, bevelR);
+          if (d < 0.0008) {
+            hit = true;
+            hitPos = p;
+            break;
+          }
+          t += d;
+          if (t > persp + 1.5) break;
+        }
+
+        if (!hit) continue;
+
+        vec3 N = calcNormal(hitPos, halfExt, cornerR, bevelR);
+        vec3 V = -rd;
+        float NdotV = max(dot(N, V), 0.0);
+
+        float F0 = 0.042;
+        float fresnel = F0 + (1.0 - F0) * pow(1.0 - NdotV, 5.0);
+
+        float baseIOR = 1.0 + 0.44 * uRefract;
+        float disp = 0.038 * uRefract;
+
+        float distR, distG, distB;
+        float colR = traceGlassChannel(hitPos, rd, N, baseIOR - disp, halfExt, cornerR, bevelR, bgZ, S, minDim, elCenter, cssViewport, distR).r;
+        float colG = traceGlassChannel(hitPos, rd, N, baseIOR,        halfExt, cornerR, bevelR, bgZ, S, minDim, elCenter, cssViewport, distG).g;
+        float colB = traceGlassChannel(hitPos, rd, N, baseIOR + disp, halfExt, cornerR, bevelR, bgZ, S, minDim, elCenter, cssViewport, distB).b;
+
+        vec3 refracted = vec3(colR, colG, colB);
+        vec3 absorbCoeff = vec3(0.14, 0.11, 0.10);
+        refracted *= exp(-absorbCoeff * max(0.0, distG - thickness * 1.8));
+
+        // Studio softbox reflection + specular highlights
+        vec3 R = reflect(rd, N);
+        vec3 envRefl = sampleStudioEnv(R);
+
+        vec3 L1 = normalize(vec3(-0.52, -0.70, 0.62));
+        vec3 L2 = normalize(vec3(0.64, 0.56, 0.52));
+        vec3 H1 = normalize(L1 + V);
+        vec3 H2 = normalize(L2 + V);
+
+        float spec1 = pow(max(dot(N, H1), 0.0), 210.0) * 1.40 + pow(max(dot(N, H1), 0.0), 36.0) * 0.20;
+        float spec2 = pow(max(dot(N, H2), 0.0), 130.0) * 0.72;
+        vec3 specular = vec3(1.0, 0.99, 0.97) * (spec1 + spec2) * (0.48 * uSpecular);
+
+        float edgeCurve = clamp(1.0 - abs(N.z), 0.0, 1.0);
+        vec3 prism = 0.5 + 0.5 * cos(6.2831 * (edgeCurve * 0.65 + vec3(0.0, 0.33, 0.67) + dot(N.xy, vec2(0.75, 0.45))));
+        vec3 rimEdge = mix(vec3(1.0), prism, 0.24) * pow(1.0 - NdotV, 3.4) * 0.42 * uSpecular;
+
+        vec3 glassCol = mix(refracted, envRefl, clamp(fresnel * (0.68 + 0.34 * uSpecular), 0.0, 0.90));
+        glassCol += vec3(0.022, 0.024, 0.030) + specular + rimEdge;
+
+        float edgeAlpha = smoothstep(0.0, 0.068, NdotV + 0.026);
+        col = mix(col, glassCol, edgeAlpha);
+      }
+
+      col = acesToneMap(col);
+      col += (hash12(gl_FragCoord.xy) - 0.5) / 255.0;
+
+      gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+    }
+  </script>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION LOGIC                                                     -->
+  <!-- ===================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      const toastEl = document.getElementById('toast');
+      let toastTimer = null;
+      window.showToast = function (msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1800);
+      };
+
+      // Profile <-> Settings <-> Sub-Screens Navigation
+      const profileView = document.getElementById('view-profile');
+      const settingsSheet = document.getElementById('modal-settings');
+      let settingsOpen = false;
+      let activeSubScreen = null;
+      const artStore = {};
+
+      function syncScreenVisibility() {
+        profileView.classList.toggle('behind', settingsOpen || !!activeSubScreen);
+        const showMainSettings = settingsOpen && !activeSubScreen;
+        settingsSheet.classList.toggle('open', showMainSettings);
+        settingsSheet.setAttribute('aria-hidden', showMainSettings ? 'false' : 'true');
+
+        document.querySelectorAll('section[id^="sub-"]').forEach((sec) => {
+          const isTop = sec === activeSubScreen;
+          sec.classList.toggle('open', isTop);
+          sec.setAttribute('aria-hidden', isTop ? 'false' : 'true');
+        });
+      }
+
+      window.openSettings = function () {
+        settingsOpen = true;
+        activeSubScreen = null;
+        syncScreenVisibility();
+      };
+
+      window.closeSettings = function () {
+        settingsOpen = false;
+        activeSubScreen = null;
+        syncScreenVisibility();
+      };
+
+      window.openSubScreen = function (id) {
+        const target = document.getElementById(id);
+        if (!target) return;
+        activeSubScreen = target;
+        syncScreenVisibility();
+      };
+
+      window.closeSubScreen = function () {
+        activeSubScreen = null;
+        syncScreenVisibility();
+      };
+
+      // Sub-screen: Sessions
+      window.revokeSession = function (btn) {
+        const row = btn.closest('.session-item');
+        if (row) row.remove();
+        const rem = document.querySelectorAll('.session-item').length + 1;
+        document.getElementById('settings-sessions-count').innerHTML = `${rem} &rsaquo;`;
+        showToast('Session logged out');
+      };
+
+      window.revokeAllSessions = function () {
+        document.getElementById('sessions-list').innerHTML =
+          '<div class="px-4 py-4 text-[12.5px] font-mono-ui text-white/55 text-center">No other active sessions</div>';
+        document.getElementById('settings-sessions-count').innerHTML = '1 &rsaquo;';
+        showToast('Logged out of all other devices');
+      };
+
+      // Sub-screen: Edit Username
+      window.saveUsername = function () {
+        const raw = document.getElementById('edit-username-input').value.trim().replace(/^@+/, '');
+        if (raw.length < 3) {
+          showToast('Username must be at least 3 characters');
+          return;
+        }
+        const handle = `@${raw}`;
+        document.querySelector('#view-profile header h1').textContent = handle;
+        document.getElementById('profile-handle-sub').textContent = handle;
+        document.getElementById('settings-username-val').innerHTML = `${handle} &rsaquo;`;
+        closeSubScreen();
+        showToast(`Username updated to ${handle}`);
+      };
+
+      // Sub-screen: Edit Bio
+      const bioInput = document.getElementById('edit-bio-input');
+      bioInput.addEventListener('input', () => {
+        document.getElementById('bio-char-count').textContent = `${bioInput.value.length} / 150`;
+      });
+
+      window.setBioPreset = function (text) {
+        bioInput.value = text;
+        document.getElementById('bio-char-count').textContent = `${text.length} / 150`;
+      };
+
+      window.saveBio = function () {
+        const val = bioInput.value.trim();
+        document.getElementById('profile-bio-text').textContent = val || 'No bio yet.';
+        closeSubScreen();
+        showToast('Bio updated');
+      };
+
+      // Sub-screen: Change Profile Photo
+      window.applyAvatarChoice = function (key) {
+        const pImg = document.getElementById('profile-avatar-img');
+        const pLet = document.getElementById('profile-avatar-letter');
+        const sImg = document.getElementById('photo-preview-img');
+        const sLet = document.getElementById('photo-preview-letter');
+        if (key && artStore[key]) {
+          pImg.src = artStore[key];
+          pImg.classList.remove('hidden');
+          pLet.classList.add('hidden');
+          sImg.src = artStore[key];
+          sImg.classList.remove('hidden');
+          sLet.classList.add('hidden');
+        } else {
+          pImg.classList.add('hidden');
+          pLet.classList.remove('hidden');
+          sImg.classList.add('hidden');
+          sLet.classList.remove('hidden');
+        }
+      };
+
+      // Sub-screen: Secret PIN Keypad
+      let pinBuffer = '';
+      window.pressPinDigit = function (d) {
+        if (pinBuffer.length >= 4) return;
+        pinBuffer += d;
+        document.querySelectorAll('.pin-dot').forEach((dot, idx) => {
+          dot.classList.toggle('bg-white', idx < pinBuffer.length);
+          dot.classList.toggle('scale-110', idx < pinBuffer.length);
+        });
+        if (pinBuffer.length === 4) {
+          setTimeout(() => {
+            pinBuffer = '';
+            document.querySelectorAll('.pin-dot').forEach((dot) => dot.classList.remove('bg-white', 'scale-110'));
+            closeSubScreen();
+            showToast('Secret PIN updated');
+          }, 260);
+        }
+      };
+
+      window.clearPinDigits = function () {
+        pinBuffer = '';
+        document.querySelectorAll('.pin-dot').forEach((dot) => dot.classList.remove('bg-white', 'scale-110'));
+      };
+
+      // Sub-screen: Close Friends
+      window.toggleCloseFriend = function (btn) {
+        const added = btn.classList.contains('active-bright');
+        btn.classList.toggle('active-bright', !added);
+        btn.classList.toggle('font-semibold', !added);
+        btn.classList.toggle('text-white', added);
+        btn.textContent = added ? 'Add' : 'Added';
+        const count = document.querySelectorAll('.cf-toggle.active-bright').length;
+        document.getElementById('settings-cf-count').innerHTML = `${count} &rsaquo;`;
+      };
+
+      // Generate Profile Grid Media
+      function makeCanvas(w, h, drawFn) {
+        const c = document.createElement('canvas');
+        c.width = w;
+        c.height = h;
+        drawFn(c.getContext('2d'), w, h);
+        return c.toDataURL('image/jpeg', 0.92);
+      }
+
+      function initMedia() {
+        const art = {
+          archRoom: makeCanvas(560, 420, (ctx, w, h) => {
+            const wall = ctx.createLinearGradient(0, 0, w, h * 0.55);
+            wall.addColorStop(0, '#968789');
+            wall.addColorStop(0.55, '#684e3d');
+            wall.addColorStop(1, '#4b3324');
+            ctx.fillStyle = wall;
+            ctx.fillRect(0, 0, w, h * 0.48);
+
+            const floor = ctx.createRadialGradient(w * 0.72, h * 0.88, 12, w * 0.62, h * 0.74, w * 0.72);
+            floor.addColorStop(0, '#fff4e2');
+            floor.addColorStop(0.4, '#cf9d73');
+            floor.addColorStop(1, '#583b28');
+            ctx.fillStyle = floor;
+            ctx.fillRect(0, h * 0.48, w, h * 0.52);
+
+            ctx.strokeStyle = 'rgba(20, 12, 8, 0.72)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(w * 0.68, 0);
+            ctx.lineTo(w * 0.68, h * 0.45);
+            ctx.lineTo(0, h * 0.49);
+            ctx.moveTo(w * 0.68, h * 0.45);
+            ctx.lineTo(w, h * 0.50);
+            ctx.stroke();
+
+            ctx.fillStyle = 'rgba(255, 224, 186, 0.35)';
+            ctx.beginPath();
+            ctx.moveTo(0, h * 0.62);
+            ctx.lineTo(w * 0.52, h * 0.54);
+            ctx.lineTo(w * 0.58, h * 0.58);
+            ctx.lineTo(0, h * 0.70);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          }),
+          archRoom2: makeCanvas(560, 420, (ctx, w, h) => {
+            const wall = ctx.createLinearGradient(0, 0, w, h);
+            wall.addColorStop(0, '#b5a4a2');
+            wall.addColorStop(0.48, '#775843');
+            wall.addColorStop(1, '#f4d9ba');
+            ctx.fillStyle = wall;
+            ctx.fillRect(0, 0, w, h);
+
+            ctx.strokeStyle = 'rgba(20, 12, 8, 0.68)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(w * 0.72, 0);
+            ctx.lineTo(w * 0.72, h * 0.42);
+            ctx.lineTo(0, h * 0.46);
+            ctx.moveTo(w * 0.72, h * 0.42);
+            ctx.lineTo(w, h * 0.48);
+            ctx.stroke();
+
+            ctx.fillStyle = 'rgba(255, 232, 200, 0.45)';
+            ctx.beginPath();
+            ctx.moveTo(0, h * 0.60);
+            ctx.lineTo(w * 0.55, h * 0.52);
+            ctx.lineTo(w * 0.61, h * 0.56);
+            ctx.lineTo(0, h * 0.68);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          }),
+          darkClip: makeCanvas(400, 400, (ctx, w, h) => {
+            const g = ctx.createRadialGradient(w * 0.5, h * 0.4, 10, w * 0.5, h * 0.5, w * 0.75);
+            g.addColorStop(0, '#22242c');
+            g.addColorStop(1, '#101116');
+            ctx.fillStyle = g;
+            ctx.fillRect(0, 0, w, h);
+          })
+        };
+
+        document.querySelectorAll('img[data-art]').forEach((img) => {
+          const key = img.dataset.art;
+          if (art[key]) img.src = art[key];
+        });
+        Object.assign(artStore, art);
+      }
+
+      // Profile Grid Tabs
+      document.querySelectorAll('.prof-tab').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.prof-tab').forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle('text-white', active);
+            b.classList.toggle('border-white', active);
+            b.classList.toggle('text-white/45', !active);
+            b.classList.toggle('border-transparent', !active);
+          });
+          const isSaved = btn.dataset.ptab === 'saved';
+          document.getElementById('profile-grid').classList.toggle('hidden', isSaved);
+          document.getElementById('profile-saved-empty').classList.toggle('hidden', !isSaved);
+        });
+      });
+
+      // Settings Search Filter
+      document.getElementById('settings-search').addEventListener('input', (e) => {
+        const q = e.target.value.trim().toLowerCase();
+        document.querySelectorAll('.set-row').forEach((row) => {
+          row.style.display = !q || row.textContent.toLowerCase().includes(q) ? 'flex' : 'none';
+        });
+      });
+
+      // Appearance Intensity Toggle
+      let bgBoostVal = 0.85;
+      window.toggleAmoledTint = function (isAmoled) {
+        bgBoostVal = isAmoled ? 0.85 : 1.45;
+        document.getElementById('appearance-sub').textContent = isAmoled ? 'AMOLED Black' : 'Obsidian Slate';
+      };
+
+      // Press State Sync
+      const pressedMap = new WeakMap();
+      document.addEventListener('pointerdown', (e) => {
+        const el = e.target.closest('.lg-card, .lg-pill');
+        if (el) pressedMap.set(el, 1.0);
+      });
+      const clearPressed = () => {
+        document.querySelectorAll('.lg-card, .lg-pill').forEach((el) => {
+          if (pressedMap.has(el)) pressedMap.set(el, 0.0);
+        });
+      };
+      document.addEventListener('pointerup', clearPressed);
+      document.addEventListener('pointercancel', clearPressed);
+
+      // WebGL 3D Clear Liquid Glass Renderer
+      function startWebGL() {
+        const canvas = document.getElementById('bg-gl');
+        let gl = null;
+        try {
+          gl = canvas.getContext('webgl', { antialias: true, alpha: false, powerPreference: 'high-performance' });
+        } catch (err) {
+          gl = null;
+        }
+
+        if (!gl) {
+          document.body.classList.add('no-webgl');
+          return;
+        }
+
+        const compile = (type, src) => {
+          const sh = gl.createShader(type);
+          gl.shaderSource(sh, src);
+          gl.compileShader(sh);
+          if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+            console.error(gl.getShaderInfoLog(sh));
+            return null;
+          }
+          return sh;
+        };
+
+        const vs = compile(gl.VERTEX_SHADER, document.getElementById('bg-vs').textContent);
+        const fs = compile(gl.FRAGMENT_SHADER, document.getElementById('bg-fs').textContent);
+        if (!vs || !fs) {
+          document.body.classList.add('no-webgl');
+          return;
+        }
+
+        const program = gl.createProgram();
+        gl.attachShader(program, vs);
+        gl.attachShader(program, fs);
+        gl.linkProgram(program);
+        if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+          document.body.classList.add('no-webgl');
+          return;
+        }
+        gl.useProgram(program);
+
+        const quad = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, quad);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
+        const aPos = gl.getAttribLocation(program, 'a_pos');
+        gl.enableVertexAttribArray(aPos);
+        gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+
+        const uRes     = gl.getUniformLocation(program, 'u_res');
+        const uDpr     = gl.getUniformLocation(program, 'u_dpr');
+        const uTime    = gl.getUniformLocation(program, 'u_time');
+        const uBgBoost = gl.getUniformLocation(program, 'u_bgBoost');
+        const uCount   = gl.getUniformLocation(program, 'u_count');
+        const uRects   = gl.getUniformLocation(program, 'u_rects');
+        const uProps   = gl.getUniformLocation(program, 'u_props');
+
+        const MAX_GLASS = 16;
+        const rectData = new Float32Array(MAX_GLASS * 4);
+        const propData = new Float32Array(MAX_GLASS * 4);
+        const smoothPress = new WeakMap();
+
+        let dpr = Math.min(window.devicePixelRatio || 1, 2);
+        function handleResize() {
+          dpr = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = Math.floor(window.innerWidth * dpr);
+          canvas.height = Math.floor(window.innerHeight * dpr);
+          gl.viewport(0, 0, canvas.width, canvas.height);
+        }
+        window.addEventListener('resize', handleResize);
+        handleResize();
+
+        let lastTime = performance.now();
+        const startTime = lastTime;
+
+        function animate(now) {
+          const dt = Math.min(0.05, (now - lastTime) * 0.001);
+          lastTime = now;
+          const elapsed = (now - startTime) * 0.001;
+
+          const scope = activeSubScreen || (settingsOpen ? settingsSheet : profileView);
+          const nodes = scope.querySelectorAll('.lg-card, .lg-pill:not(.active-bright)');
+          const vw = window.innerWidth;
+          const vh = window.innerHeight;
+          let count = 0;
+
+          for (let i = 0; i < nodes.length && count < MAX_GLASS; i++) {
+            const el = nodes[i];
+            if (el.offsetParent === null) continue;
+            const r = el.getBoundingClientRect();
+            if (r.width < 12 || r.height < 12) continue;
+            if (r.bottom < -20 || r.top > vh + 20 || r.right < -20 || r.left > vw + 20) continue;
+
+            const cs = window.getComputedStyle(el);
+            const radius = parseFloat(cs.borderTopLeftRadius) || 20;
+
+            const targetP = pressedMap.get(el) || 0.0;
+            const prevP = smoothPress.get(el) || 0.0;
+            const curP = prevP + (targetP - prevP) * Math.min(1.0, dt * 16.0);
+            smoothPress.set(el, curP);
+
+            const base = count * 4;
+            rectData[base]     = r.left + r.width * 0.5;
+            rectData[base + 1] = r.top + r.height * 0.5;
+            rectData[base + 2] = r.width * 0.5;
+            rectData[base + 3] = r.height * 0.5;
+
+            propData[base]     = radius;
+            propData[base + 1] = curP;
+            propData[base + 2] = 0.0;
+            propData[base + 3] = el.classList.contains('lg-card') ? 1.15 : 1.0;
+            count++;
+          }
+
+          gl.uniform2f(uRes, canvas.width, canvas.height);
+          gl.uniform1f(uDpr, dpr);
+          gl.uniform1f(uTime, elapsed);
+          gl.uniform1f(uBgBoost, bgBoostVal);
+          gl.uniform1i(uCount, count);
+          gl.uniform4fv(uRects, rectData);
+          gl.uniform4fv(uProps, propData);
+
+          gl.drawArrays(gl.TRIANGLES, 0, 6);
+          requestAnimationFrame(animate);
+        }
+
+        requestAnimationFrame(animate);
+      }
+
+      function boot() {
+        initMedia();
+        startWebGL();
+      }
+
+      if (document.readyState === 'complete') {
+        boot();
+      } else {
+        window.addEventListener('load', boot);
+      }
+    })();
+  </script>
+</body>
+</html>
+```

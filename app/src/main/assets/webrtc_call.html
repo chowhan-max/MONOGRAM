@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Monogram Call</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #000000;
+      color: #FFFFFF;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    #remote-grid {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-columns: 1fr;
+      grid-auto-rows: 1fr;
+      gap: 2px;
+      background: #000000;
+    }
+    #remote-grid.multi-2 {
+      grid-template-columns: 1fr;
+      grid-template-rows: 1fr 1fr;
+    }
+    #remote-grid.multi-many {
+      grid-template-columns: 1fr 1fr;
+      grid-auto-rows: 1fr;
+    }
+    .tile {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: #050505;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .tile video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      background: #000000;
+    }
+    .tile video.screen-fit {
+      object-fit: contain;
+    }
+    .tile-badge {
+      position: absolute;
+      left: 14px;
+      bottom: 104px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 12px;
+      font-weight: 600;
+      color: #FFFFFF;
+      z-index: 5;
+    }
+    .tile-badge.screen {
+      background: rgba(16, 185, 129, 0.88);
+      border-color: rgba(16, 185, 129, 1);
+      color: #000000;
+    }
+    #local-pip {
+      position: fixed;
+      top: 96px;
+      right: 16px;
+      width: 112px;
+      height: 158px;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #121212;
+      border: 1.5px solid rgba(255, 255, 255, 0.28);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7);
+      z-index: 20;
+      display: none;
+    }
+    #local-pip.visible {
+      display: block;
+    }
+    #local-pip.screen-pip {
+      border-color: #10B981;
+    }
+    #local-video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+    }
+    #local-video.unmirrored {
+      transform: none;
+    }
+    #local-video.screen-fit {
+      object-fit: contain;
+      transform: none;
+      background: #000000;
+    }
+    #screen-canvas {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="remote-grid"></div>
+  <div id="local-pip">
+    <video id="local-video" autoplay playsinline muted></video>
+  </div>
+  <canvas id="screen-canvas" width="360" height="640"></canvas>
+  <div id="audio-sink" style="display:none;"></div>
+
+  <script>
+    (function () {
+      const ICE_SERVERS = [
+        { urls: "stun:stun.l.google.com:19302" },
+        { urls: "stun:stun1.l.google.com:19302" },
+        { urls: "stun:stun2.l.google.com:19302" }
+      ];
+
+      let myUserId = "";
+      let isVideoCall = false;
+      let facingMode = "user";
+      let isMuted = false;
+      let isVideoEnabled = true;
+      let isScreenSharing = false;
+      let localStream = null;
+      let screenStream = null;
+      let screenTrack = null;
+      let pendingFrameDecode = false;
+
+      // peerId -> { pc, name, pendingCandidates, tileEl, videoEl, badgeEl, audioEl, offered, videoSender, isRemoteScreenSharing }
+      const peers = new Map();
+
+      const remoteGrid = document.getElementById("remote-grid");
+      const localPip = document.getElementById("local-pip");
+      const localVideo = document.getElementById("local-video");
+      const screenCanvas = document.getElementById("screen-canvas");
+      const screenCtx = screenCanvas.getContext("2d");
+      const audioSink = document.getElementById("audio-sink");
+      const frameImage = new Image();
+
+      function notifyState(stateText) {
+        try {
+          if (window.MonogramCallBridge && window.MonogramCallBridge.onConnectionStateChanged) {
+            window.MonogramCallBridge.onConnectionStateChanged(String(stateText));
+          }
+        } catch (e) {}
+      }
+
+      function notifyRemoteVideoCount() {
+        try {
+          const count = remoteGrid.children.length;
+          if (window.MonogramCallBridge && window.MonogramCallBridge.onRemoteVideoCountChanged) {
+            window.MonogramCallBridge.onRemoteVideoCountChanged(count);
+          }
+        } catch (e) {}
+      }
+
+      function sendSignal(targetId, signalType, payloadObj) {
+        try {
+          if (window.MonogramCallBridge && window.MonogramCallBridge.postSignal) {
+            window.MonogramCallBridge.postSignal(
+              targetId || "",
+              signalType,
+              JSON.stringify(payloadObj || {})
+            );
+          }
+        } catch (e) {}
+      }
+
+      function updateGridLayout() {
+        const count = remoteGrid.children.length;
+        remoteGrid.classList.remove("multi-2", "multi-many");
+        if (count === 2) {
+          remoteGrid.classList.add("multi-2");
+        } else if (count >= 3) {
+          remoteGrid.classList.add("multi-many");
+        }
+        notifyRemoteVideoCount();
+      }
+
+      function refreshLocalPip() {
+        if (isScreenSharing && screenStream) {
+          localVideo.srcObject = screenStream;
+          localVideo.classList.remove("unmirrored");
+          localVideo.classList.add("screen-fit");
+          localPip.classList.add("visible", "screen-pip");
+          localVideo.play().catch(() => {});
+        } else if (isVideoCall && isVideoEnabled && localStream && localStream.getVideoTracks().length > 0) {
+          localVideo.srcObject = localStream;
+          localVideo.classList.remove("screen-fit");
+          localVideo.classList.toggle("unmirrored", facingMode === "environment");
+          localPip.classList.remove("screen-pip");
+          localPip.classList.add("visible");
+          localVideo.play().catch(() => {});
+        } else {
+          localPip.classList.remove("visible", "screen-pip");
+        }
+      }
+
+      async function acquireLocalMedia(wantVideo) {
+        const constraints = {
+          audio: {
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: true
+          },
+          video: wantVideo
+            ? { facingMode: facingMode, width: { ideal: 640 }, height: { ideal: 480 } }
+            : false
+        };
+        const stream = await navigator.mediaDevices.getUserMedia(constraints);
+        stream.getAudioTracks().forEach((t) => { t.enabled = !isMuted; });
+        stream.getVideoTracks().forEach((t) => { t.enabled = isVideoEnabled; });
+        localStream = stream;
+        refreshLocalPip();
+        return stream;
+      }
+
+      function updatePeerTileStyle(entry) {
+        if (!entry || !entry.videoEl || !entry.badgeEl) return;
+        const isScreen = Boolean(entry.isRemoteScreenSharing);
+        entry.videoEl.classList.toggle("screen-fit", isScreen);
+        entry.badgeEl.classList.toggle("screen", isScreen);
+        entry.badgeEl.textContent = isScreen
+          ? ("Screen • @" + (entry.name || "member"))
+          : ("@" + (entry.name || "member"));
+      }
+
+      function ensurePeerVideoTile(peerId, peerName) {
+        const entry = peers.get(peerId);
+        if (!entry) return null;
+        if (!entry.tileEl) {
+          const tile = document.createElement("div");
+          tile.className = "tile";
+          tile.dataset.peerId = peerId;
+
+          const vid = document.createElement("video");
+          vid.autoplay = true;
+          vid.playsInline = true;
+          tile.appendChild(vid);
+
+          const badge = document.createElement("div");
+          badge.className = "tile-badge";
+          tile.appendChild(badge);
+
+          remoteGrid.appendChild(tile);
+          entry.tileEl = tile;
+          entry.videoEl = vid;
+          entry.badgeEl = badge;
+          updatePeerTileStyle(entry);
+          updateGridLayout();
+        } else {
+          updatePeerTileStyle(entry);
+        }
+        return entry;
+      }
+
+      function removePeerVideoTile(entry) {
+        if (!entry) return;
+        if (entry.tileEl && entry.tileEl.parentNode) {
+          entry.tileEl.parentNode.removeChild(entry.tileEl);
+        }
+        entry.tileEl = null;
+        entry.videoEl = null;
+        entry.badgeEl = null;
+        updateGridLayout();
+      }
+
+      function ensurePeerAudio(peerId) {
+        const entry = peers.get(peerId);
+        if (!entry) return null;
+        if (!entry.audioEl) {
+          const audio = document.createElement("audio");
+          audio.autoplay = true;
+          audio.playsInline = true;
+          audioSink.appendChild(audio);
+          entry.audioEl = audio;
+        }
+        return entry;
+      }
+
+      function getActiveOutgoingVideoTrack() {
+        if (isScreenSharing && screenTrack) return screenTrack;
+        if (isVideoCall && localStream) {
+          return localStream.getVideoTracks()[0] || null;
+        }
+        return null;
+      }
+
+      async function renegotiatePeer(peerId) {
+        const entry = peers.get(peerId);
+        if (!entry) return;
+        try {
+          const offer = await entry.pc.createOffer({
+            offerToReceiveAudio: true,
+            offerToReceiveVideo: true
+          });
+          await entry.pc.setLocalDescription(offer);
+          sendSignal(peerId, "offer", { sdp: offer.sdp, type: offer.type });
+        } catch (e) {}
+      }
+
+      function getOrCreatePeer(peerId, peerName) {
+        if (!peerId || peerId === myUserId) return null;
+        if (peers.has(peerId)) {
+          const existing = peers.get(peerId);
+          if (peerName) existing.name = peerName;
+          return existing;
+        }
+
+        const pc = new RTCPeerConnection({ iceServers: ICE_SERVERS });
+        const entry = {
+          pc: pc,
+          name: peerName || "member",
+          pendingCandidates: [],
+          tileEl: null,
+          videoEl: null,
+          badgeEl: null,
+          audioEl: null,
+          offered: false,
+          videoSender: null,
+          captionChannel: null,
+          isRemoteScreenSharing: false
+        };
+        peers.set(peerId, entry);
+
+        pc.ondatachannel = (event) => {
+          if (event && event.channel && event.channel.label === "monogram-captions") {
+            setupCaptionChannel(peerId, entry.name, event.channel);
+          }
+        };
+
+        if (localStream) {
+          localStream.getAudioTracks().forEach((track) => {
+            pc.addTrack(track, localStream);
+          });
+        }
+        const initialVideoTrack = getActiveOutgoingVideoTrack();
+        if (initialVideoTrack) {
+          const streamRef = isScreenSharing && screenStream ? screenStream : localStream;
+          entry.videoSender = pc.addTrack(initialVideoTrack, streamRef || new MediaStream([initialVideoTrack]));
+        }
+
+        pc.onicecandidate = (event) => {
+          if (event.candidate) {
+            sendSignal(peerId, "ice", { candidate: event.candidate.toJSON() });
+          }
+        };
+
+        pc.ontrack = (event) => {
+          const track = event.track;
+          const stream = (event.streams && event.streams[0]) || new MediaStream([track]);
+          if (track.kind === "video") {
+            ensurePeerVideoTile(peerId, entry.name);
+            if (entry.videoEl) {
+              const videoOnlyStream = new MediaStream([track]);
+              entry.videoEl.srcObject = videoOnlyStream;
+              entry.videoEl.play().catch(() => {});
+            }
+            track.onended = () => {
+              if (!isVideoCall) {
+                entry.isRemoteScreenSharing = false;
+                removePeerVideoTile(entry);
+              }
+            };
+          } else if (track.kind === "audio") {
+            ensurePeerAudio(peerId);
+            if (entry.audioEl) {
+              const audioOnlyStream = new MediaStream([track]);
+              entry.audioEl.srcObject = audioOnlyStream;
+              entry.audioEl.play().catch(() => {});
+            }
+          }
+          notifyState("connected");
+        };
+
+        pc.onconnectionstatechange = () => {
+          const st = pc.connectionState;
+          if (st === "connected") {
+            notifyState("connected");
+            if (isScreenSharing) {
+              sendSignal(peerId, "meta", { screenSharing: true });
+            }
+          } else if (st === "failed") {
+            notifyState("reconnecting");
+          }
+        };
+
+        return entry;
+      }
+
+      function setupCaptionChannel(peerId, peerName, ch) {
+        if (!ch) return;
+        const entry = peers.get(peerId);
+        if (entry) entry.captionChannel = ch;
+        ch.onmessage = function (ev) {
+          try {
+            const msg = JSON.parse(String(ev.data || "{}"));
+            if (msg && msg.type === "caption" && window.MonogramCallBridge && window.MonogramCallBridge.onRemoteCaption) {
+              window.MonogramCallBridge.onRemoteCaption(
+                String(msg.senderId || peerId),
+                String(msg.speaker || (entry && entry.name) || peerName || "friend"),
+                String(msg.lang || "en"),
+                String(msg.text || ""),
+                Boolean(msg.isFinal),
+                Number(msg.seq || 0)
+              );
+            }
+          } catch (e) {}
+        };
+      }
+
+      async function createOfferForPeer(peerId, peerName) {
+        const entry = getOrCreatePeer(peerId, peerName);
+        if (!entry || entry.offered) return;
+        entry.offered = true;
+        try {
+          if (!entry.captionChannel) {
+            const ch = entry.pc.createDataChannel("monogram-captions", { ordered: true });
+            setupCaptionChannel(peerId, entry.name, ch);
+          }
+        } catch (e) {}
+        try {
+          const offer = await entry.pc.createOffer({
+            offerToReceiveAudio: true,
+            offerToReceiveVideo: true
+          });
+          await entry.pc.setLocalDescription(offer);
+          sendSignal(peerId, "offer", { sdp: offer.sdp, type: offer.type });
+          if (isScreenSharing) {
+            sendSignal(peerId, "meta", { screenSharing: true });
+          }
+        } catch (e) {
+          entry.offered = false;
+        }
+      }
+
+      window.MonogramRtc = {
+        init: async function (userId, videoFlag) {
+          myUserId = String(userId || "");
+          isVideoCall = Boolean(videoFlag);
+          isVideoEnabled = isVideoCall;
+          try {
+            await acquireLocalMedia(isVideoCall);
+            notifyState("ready");
+          } catch (e) {
+            notifyState("media_error:" + (e && e.message ? e.message : "Permission denied"));
+          }
+        },
+
+        connectToPeer: async function (peerId, peerName, shouldOffer) {
+          if (!peerId || peerId === myUserId) return;
+          if (!localStream) {
+            try { await acquireLocalMedia(isVideoCall); } catch (e) {}
+          }
+          getOrCreatePeer(peerId, peerName);
+          if (shouldOffer) {
+            await createOfferForPeer(peerId, peerName);
+          }
+        },
+
+        handleSignal: async function (senderId, senderName, signalType, payloadStr) {
+          if (!senderId || senderId === myUserId) return;
+          let data = {};
+          try { data = JSON.parse(payloadStr || "{}"); } catch (e) { return; }
+          if (!localStream) {
+            try { await acquireLocalMedia(isVideoCall); } catch (e) {}
+          }
+          const entry = getOrCreatePeer(senderId, senderName);
+          if (!entry) return;
+          const pc = entry.pc;
+
+          try {
+            if (signalType === "meta") {
+              const sharing = Boolean(data.screenSharing);
+              entry.isRemoteScreenSharing = sharing;
+              if (!sharing && !isVideoCall) {
+                removePeerVideoTile(entry);
+              } else {
+                updatePeerTileStyle(entry);
+              }
+              return;
+            }
+            if (signalType === "offer" && data.sdp) {
+              if (pc.signalingState !== "stable") {
+                try { await pc.setLocalDescription({ type: "rollback" }); } catch (e) {}
+              }
+              await pc.setRemoteDescription(new RTCSessionDescription({ type: "offer", sdp: data.sdp }));
+              for (const c of entry.pendingCandidates) {
+                await pc.addIceCandidate(new RTCIceCandidate(c)).catch(() => {});
+              }
+              entry.pendingCandidates = [];
+              const answer = await pc.createAnswer();
+              await pc.setLocalDescription(answer);
+              sendSignal(senderId, "answer", { sdp: answer.sdp, type: answer.type });
+            } else if (signalType === "answer" && data.sdp) {
+              if (pc.signalingState === "have-local-offer") {
+                await pc.setRemoteDescription(new RTCSessionDescription({ type: "answer", sdp: data.sdp }));
+                for (const c of entry.pendingCandidates) {
+                  await pc.addIceCandidate(new RTCIceCandidate(c)).catch(() => {});
+                }
+                entry.pendingCandidates = [];
+              }
+            } else if (signalType === "ice" && data.candidate) {
+              if (pc.remoteDescription && pc.remoteDescription.type) {
+                await pc.addIceCandidate(new RTCIceCandidate(data.candidate)).catch(() => {});
+              } else {
+                entry.pendingCandidates.push(data.candidate);
+              }
+            }
+          } catch (e) {}
+        },
+
+        startScreenShare: async function () {
+          if (isScreenSharing) return;
+          isScreenSharing = true;
+
+          // Seed canvas so captureStream immediately emits live video frames
+          screenCtx.fillStyle = "#080808";
+          screenCtx.fillRect(0, 0, screenCanvas.width, screenCanvas.height);
+
+          if (!screenStream) {
+            screenStream = screenCanvas.captureStream(10);
+          }
+          screenTrack = screenStream.getVideoTracks()[0] || null;
+          if (!screenTrack) return;
+
+          refreshLocalPip();
+
+          for (const [peerId, entry] of peers.entries()) {
+            sendSignal(peerId, "meta", { screenSharing: true });
+            const existingSender = entry.videoSender ||
+              entry.pc.getSenders().find((s) => s.track && s.track.kind === "video");
+            if (existingSender) {
+              entry.videoSender = existingSender;
+              await existingSender.replaceTrack(screenTrack).catch(() => {});
+            } else {
+              entry.videoSender = entry.pc.addTrack(screenTrack, screenStream);
+              await renegotiatePeer(peerId);
+            }
+          }
+        },
+
+        pushScreenFrame: function (base64Jpeg, width, height) {
+          if (!isScreenSharing || !base64Jpeg || pendingFrameDecode) return;
+          pendingFrameDecode = true;
+          frameImage.onload = function () {
+            try {
+              const targetW = width || frameImage.naturalWidth || 360;
+              const targetH = height || frameImage.naturalHeight || 640;
+              if (screenCanvas.width !== targetW || screenCanvas.height !== targetH) {
+                screenCanvas.width = targetW;
+                screenCanvas.height = targetH;
+              }
+              screenCtx.drawImage(frameImage, 0, 0, targetW, targetH);
+            } catch (e) {}
+            pendingFrameDecode = false;
+          };
+          frameImage.onerror = function () {
+            pendingFrameDecode = false;
+          };
+          frameImage.src = "data:image/jpeg;base64," + base64Jpeg;
+        },
+
+        stopScreenShare: async function () {
+          if (!isScreenSharing) return;
+          isScreenSharing = false;
+
+          const camTrack = (isVideoCall && localStream) ? (localStream.getVideoTracks()[0] || null) : null;
+
+          for (const [peerId, entry] of peers.entries()) {
+            sendSignal(peerId, "meta", { screenSharing: false });
+            const sender = entry.videoSender ||
+              entry.pc.getSenders().find((s) => s.track && s.track.kind === "video");
+            if (isVideoCall && camTrack && sender) {
+              await sender.replaceTrack(camTrack).catch(() => {});
+            } else if (sender) {
+              try {
+                entry.pc.removeTrack(sender);
+                entry.videoSender = null;
+                await renegotiatePeer(peerId);
+              } catch (e) {}
+            }
+          }
+
+          if (screenTrack) {
+            try { screenTrack.stop(); } catch (e) {}
+            screenTrack = null;
+          }
+          screenStream = null;
+          refreshLocalPip();
+        },
+
+        peerLeft: function (peerId) {
+          const entry = peers.get(peerId);
+          if (!entry) return;
+          try { entry.pc.close(); } catch (e) {}
+          removePeerVideoTile(entry);
+          if (entry.audioEl && entry.audioEl.parentNode) {
+            entry.audioEl.parentNode.removeChild(entry.audioEl);
+          }
+          peers.delete(peerId);
+          updateGridLayout();
+        },
+
+        setMuted: function (muted) {
+          isMuted = Boolean(muted);
+          if (localStream) {
+            localStream.getAudioTracks().forEach((t) => { t.enabled = !isMuted; });
+          }
+        },
+
+        setVideoEnabled: function (enabled) {
+          isVideoEnabled = Boolean(enabled);
+          if (localStream) {
+            localStream.getVideoTracks().forEach((t) => { t.enabled = isVideoEnabled; });
+          }
+          refreshLocalPip();
+        },
+
+        switchCamera: async function () {
+          if (!isVideoCall || isScreenSharing) return;
+          facingMode = facingMode === "user" ? "environment" : "user";
+          try {
+            const newStream = await navigator.mediaDevices.getUserMedia({
+              video: { facingMode: facingMode, width: { ideal: 640 }, height: { ideal: 480 } },
+              audio: false
+            });
+            const newVideoTrack = newStream.getVideoTracks()[0];
+            if (!newVideoTrack) return;
+            newVideoTrack.enabled = isVideoEnabled;
+
+            if (localStream) {
+              localStream.getVideoTracks().forEach((oldTrack) => {
+                oldTrack.stop();
+                localStream.removeTrack(oldTrack);
+              });
+              localStream.addTrack(newVideoTrack);
+            } else {
+              localStream = newStream;
+            }
+            refreshLocalPip();
+
+            peers.forEach((entry) => {
+              const sender = entry.videoSender ||
+                entry.pc.getSenders().find((s) => s.track && s.track.kind === "video");
+              if (sender) {
+                sender.replaceTrack(newVideoTrack).catch(() => {});
+              }
+            });
+          } catch (e) {}
+        },
+
+        sendCaption: function (senderId, speaker, lang, text, isFinal, seq) {
+          if (!text) return;
+          const packet = JSON.stringify({
+            type: "caption",
+            senderId: String(senderId || myUserId || ""),
+            speaker: String(speaker || "friend"),
+            lang: String(lang || "en"),
+            text: String(text),
+            isFinal: Boolean(isFinal),
+            seq: Number(seq || 0)
+          });
+          peers.forEach((entry) => {
+            try {
+              if (entry.captionChannel && entry.captionChannel.readyState === "open") {
+                entry.captionChannel.send(packet);
+              }
+            } catch (e) {}
+          });
+        },
+
+        hangUp: function () {
+          isScreenSharing = false;
+          if (screenTrack) {
+            try { screenTrack.stop(); } catch (e) {}
+            screenTrack = null;
+          }
+          screenStream = null;
+          peers.forEach((entry) => {
+            try { entry.pc.close(); } catch (e) {}
+          });
+          peers.clear();
+          remoteGrid.innerHTML = "";
+          audioSink.innerHTML = "";
+          if (localStream) {
+            localStream.getTracks().forEach((t) => {
+              try { t.stop(); } catch (e) {}
+            });
+            localStream = null;
+          }
+          localPip.classList.remove("visible", "screen-pip");
+          notifyRemoteVideoCount();
+        }
+      };
+    })();
+  </script>
+</body>
+</html>

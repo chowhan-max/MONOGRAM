@@ -1,0 +1,6 @@
+{
+  "name": "Monogram",
+  "description": "Minimalist dark-first monochrome photo and short-video social sharing Android app with custom username-only salted PIN authentication, Supabase PostgreSQL persistence, and keyless Catbox/GoFile direct media hosting.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

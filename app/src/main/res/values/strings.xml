@@ -1,0 +1,1176 @@
+<resources>
+    <string name="app_name">Monogram</string>
+    <string name="app_tagline">Minimal visual journal. No email. Just your handle.</string>
+
+    <!-- Auth -->
+    <string name="auth_tab_claim">Claim Username</string>
+    <string name="auth_tab_login">Log In</string>
+    <string name="auth_username_label">Username</string>
+    <string name="auth_username_placeholder">e.g. alex_studio</string>
+    <string name="auth_username_helper">Letters, numbers, underscores &amp; periods (3–24 chars)</string>
+    <string name="auth_pin_label">Password</string>
+    <string name="auth_pin_placeholder">Mix letters, numbers &amp; symbols</string>
+    <string name="auth_pin_helper">Use 8+ chars with alphabets, numbers &amp; symbols. Hashed before leaving your device.</string>
+    <string name="auth_login_password_helper">Enter your account password (or legacy PIN). Hashed before leaving your device.</string>
+    <string name="auth_claim_cta">Claim Permanently</string>
+    <string name="auth_login_cta">Enter Monogram</string>
+    <string name="auth_error_username_taken">This username is permanently taken.</string>
+    <string name="auth_error_username_empty">Enter a username to continue.</string>
+    <string name="auth_error_username_invalid">Use 3–24 letters, numbers, underscores, or periods only.</string>
+    <string name="auth_error_pin_invalid">Use at least 8 characters with letters and numbers.</string>
+    <string name="auth_error_invalid_credentials">Incorrect username or password.</string>
+
+    <!-- Configuration Setup -->
+    <string name="setup_title">Connect Supabase Database</string>
+    <string name="setup_body">Add SUPABASE_URL and SUPABASE_ANON_KEY in the AI Studio Secrets panel and run supabase_schema.sql in your Supabase SQL Editor.</string>
+    <string name="setup_retry">Recheck Connection</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_search">Search</string>
+    <string name="nav_discover">Explore</string>
+    <string name="nav_create">Create</string>
+    <string name="nav_reels">Reels</string>
+    <string name="nav_profile">Profile</string>
+
+    <!-- Feed & Stories -->
+    <string name="feed_filter_for_you">For You</string>
+    <string name="feed_filter_following">Following</string>
+    <string name="feed_switch_feed_cd">Switch feed</string>
+    <string name="feed_explore_cd">Explore</string>
+    <string name="feed_search_cd">Search</string>
+    <string name="feed_activity_cd">Activity notifications</string>
+    <string name="feed_messages_cd">Direct messages</string>
+    <string name="stories_your_story">Your Story</string>
+    <string name="stories_add_cd">Add story</string>
+    <string name="stories_reply_hint">Send message…</string>
+    <string name="stories_views_label">%1$d views</string>
+    <string name="feed_empty_title">No posts yet</string>
+    <string name="feed_empty_subtitle">No posts yet — share the first photo or video!</string>
+    <string name="feed_empty_following">Follow creators to see their latest posts here.</string>
+    <string name="feed_empty_action">Create First Post</string>
+    <string name="feed_offline_banner">Connection lost. Check your internet and try again.</string>
+    <string name="feed_retry">Retry</string>
+    <string name="feed_mute_toggle_cd">Toggle video audio</string>
+    <string name="feed_like_cd">Like post</string>
+    <string name="feed_unlike_cd">Unlike post</string>
+    <string name="feed_comment_cd">Open comments</string>
+    <string name="feed_share_cd">Share post</string>
+    <string name="feed_save_cd">Save post</string>
+    <string name="feed_unsave_cd">Remove from saved</string>
+    <string name="feed_more_cd">More options</string>
+    <string name="feed_open_external_video">Open Hosted Video</string>
+
+    <!-- Reels -->
+    <string name="reels_title">Reels</string>
+    <string name="reels_empty_title">No Reels yet</string>
+    <string name="reels_empty_subtitle">Upload a short vertical video to start the Reels feed.</string>
+    <string name="reels_create_cta">Create Reel</string>
+
+    <!-- Direct Messages & Activity -->
+    <string name="messages_title">Messages</string>
+    <string name="messages_new_chat">New Message</string>
+    <string name="messages_empty">No conversations yet. Start a direct chat with any @username.</string>
+    <string name="messages_input_hint">Message…</string>
+    <string name="messages_shared_post">Shared a post • Tap to view</string>
+    <string name="activity_title">Activity</string>
+    <string name="activity_empty">No notifications yet. Likes, comments, and new followers show up here.</string>
+    <string name="share_sheet_title">Share Post</string>
+    <string name="share_external_cta">Share via other apps</string>
+
+    <!-- Comments -->
+    <string name="comments_title">Comments</string>
+    <string name="comments_empty">No comments yet. Start the conversation.</string>
+    <string name="comments_input_hint">Add a comment…</string>
+    <string name="comments_send_cd">Send comment</string>
+
+    <!-- Create Post / Reel / Story -->
+    <string name="create_title">Create</string>
+    <string name="create_mode_post">Post</string>
+    <string name="create_mode_reel">Reel</string>
+    <string name="create_mode_story">Story</string>
+    <string name="create_pick_gallery">Gallery (Photo / Video)</string>
+    <string name="create_take_photo">Take Photo</string>
+    <string name="create_record_video">Record Video</string>
+    <string name="create_change_media">Change Media</string>
+    <string name="create_caption_label">Caption</string>
+    <string name="create_caption_placeholder">Write a caption…</string>
+    <string name="create_location_label">Location (Optional)</string>
+    <string name="create_location_placeholder">Add location…</string>
+    <string name="create_post_cta">Publish Post</string>
+    <string name="create_reel_cta">Share Reel</string>
+    <string name="create_story_cta">Share to Story (24h)</string>
+    <string name="create_empty_hint">Select a photo or short video (up to 60s) from your gallery or camera.</string>
+    <string name="create_video_limit_note">Videos up to 60 seconds • Auto-compressed under 50 MB</string>
+    <string name="create_error_empty_media">Choose a photo or video before posting.</string>
+    <string name="create_error_video_too_long">Videos must be 60 seconds or shorter.</string>
+    <string name="create_camera_permission_denied">Camera permission is required to shoot photos or videos.</string>
+
+    <!-- Search & Explore -->
+    <string name="search_title">Search</string>
+    <string name="search_placeholder">Search @username or captions…</string>
+    <string name="search_empty_prompt">Explore photos, reels, or find @username profiles.</string>
+    <string name="search_no_results">No matching accounts found.</string>
+    <string name="explore_filter_all">All</string>
+    <string name="explore_filter_photos">Photos</string>
+    <string name="explore_filter_videos">Reels</string>
+
+    <!-- Profile -->
+    <string name="profile_posts">Posts</string>
+    <string name="profile_followers">Followers</string>
+    <string name="profile_following">Following</string>
+    <string name="profile_follow">Follow</string>
+    <string name="profile_following_btn">Following</string>
+    <string name="profile_message_btn">Message</string>
+    <string name="profile_edit_bio">Edit Profile</string>
+    <string name="profile_change_photo">Change Photo</string>
+    <string name="profile_bio_placeholder">Add a short bio…</string>
+    <string name="profile_no_bio">No bio yet.</string>
+    <string name="profile_no_posts">No posts shared yet.</string>
+    <string name="profile_no_reels">No videos or reels shared yet.</string>
+    <string name="profile_no_saved">No saved posts yet. Tap the bookmark icon on any post.</string>
+    <string name="profile_settings_cd">Account settings</string>
+    <string name="profile_logout">Log Out</string>
+    <string name="profile_theme_dark">AMOLED Black</string>
+    <string name="profile_theme_light">Pure White</string>
+    <string name="profile_blocked_users">Blocked Users</string>
+    <string name="profile_unblock">Unblock</string>
+    <string name="profile_no_blocked">You have not blocked any users.</string>
+
+    <!-- Privacy, Follow Requests, Close Friends & Archive -->
+    <string name="privacy_account_title">Private Account</string>
+    <string name="privacy_account_subtitle">Only approved followers can see your posts, reels, and stories.</string>
+    <string name="profile_requested_btn">Requested</string>
+    <string name="privacy_locked_title">This Account is Private</string>
+    <string name="privacy_locked_body">Follow this account to see their photos, reels, and stories.</string>
+    <string name="close_friends_title">Close Friends</string>
+    <string name="close_friends_subtitle">Only people on your Close Friends list can see your green-ring stories.</string>
+    <string name="close_friends_search_hint">Search @username…</string>
+    <string name="close_friends_empty">No accounts found. Search for people to add to your Close Friends list.</string>
+    <string name="archive_title">Archived Posts</string>
+    <string name="archive_empty">No archived posts yet. Archive any post to hide it from your profile.</string>
+    <string name="action_archive_post">Archive Post</string>
+    <string name="action_unarchive_post">Show on Profile</string>
+    <string name="follow_requests_title">Follow Requests</string>
+    <string name="follow_requests_subtitle">Wants to follow you</string>
+    <string name="follow_request_confirm">Confirm</string>
+    <string name="follow_request_delete">Delete</string>
+    <string name="story_audience_label">Story Audience</string>
+    <string name="story_audience_everyone">Everyone</string>
+    <string name="story_audience_close_friends">Close Friends</string>
+
+    <!-- Rich DMs, Voice Notes & 24h Notes -->
+    <string name="notes_your_note">Your Note</string>
+    <string name="notes_leave_placeholder">Leave a note…</string>
+    <string name="notes_sheet_title">Share a 24h Note</string>
+    <string name="notes_sheet_hint">Visible for 24 hours at the top of Messages (up to 60 characters).</string>
+    <string name="notes_share_button">Share Note</string>
+    <string name="notes_clear_button">Clear Note</string>
+    <string name="dm_photo_label">Photo</string>
+    <string name="dm_voice_note_label">Voice message</string>
+    <string name="dm_uploading_media">Uploading…</string>
+    <string name="dm_recording">Recording</string>
+    <string name="dm_attach_photo_cd">Send photo</string>
+    <string name="dm_record_voice_cd">Record voice note</string>
+    <string name="dm_send_voice_cd">Send voice note</string>
+    <string name="dm_cancel_recording_cd">Cancel recording</string>
+    <string name="dm_play_voice_cd">Play voice note</string>
+    <string name="dm_pause_voice_cd">Pause voice note</string>
+    <string name="dm_mic_permission_denied">Microphone permission is needed to record voice notes.</string>
+    <string name="dm_reply">Reply</string>
+    <string name="dm_unsend">Unsend</string>
+    <string name="dm_replying_to">Replying to @%1$s</string>
+    <string name="dm_status_seen">Seen</string>
+    <string name="dm_status_sent">Sent</string>
+    <string name="dm_live_badge">Live</string>
+    <string name="dm_syncing_badge">Syncing</string>
+    <string name="dm_reconnecting_badge">Reconnecting</string>
+    <string name="dm_typing_status">Typing…</string>
+
+    <!-- Post Detail & Safety -->
+    <string name="detail_title">Post</string>
+    <string name="action_back_cd">Navigate back</string>
+    <string name="action_edit_post">Edit Caption</string>
+    <string name="action_delete_post">Delete Post</string>
+    <string name="action_report_post">Report Post</string>
+    <string name="action_block_user">Block User</string>
+    <string name="dialog_delete_title">Delete this post?</string>
+    <string name="dialog_delete_body">This permanently removes the post and its comments from Monogram.</string>
+    <string name="dialog_report_title">Report Content</string>
+    <string name="dialog_block_title">Block @%1$s?</string>
+    <string name="dialog_block_body">Their posts and profile will be hidden from your feed and search immediately.</string>
+    <string name="action_confirm">Confirm</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_save">Save</string>
+
+    <!-- Reels Enhanced Player Controls -->
+    <string name="reel_playback_speed">Playback Speed</string>
+    <string name="reel_full_screen">Full Screen</string>
+    <string name="reel_rotate_video">Rotate Video</string>
+    <string name="reel_interested">Interested</string>
+    <string name="reel_not_interested">Not Interested</string>
+    <string name="reel_loop">Loop Video</string>
+    <string name="reel_speed_format">%1$sx</string>
+    <string name="reel_interested_toast">We will show you more reels like this.</string>
+    <string name="reel_not_interested_toast">We will show you fewer reels like this.</string>
+
+    <!-- Algorithm Decider & Content Preferences -->
+    <string name="algorithm_title">Algorithm Decider</string>
+    <string name="algorithm_subtitle">Tune how your feed ranks posts and adapts to what you like.</string>
+    <string name="algorithm_content_preferences">Content Preferences</string>
+    <string name="algorithm_section_ranking">Ranking Signals</string>
+    <string name="algorithm_recency_label">Recency</string>
+    <string name="algorithm_recency_desc">Prioritizes new uploads over older content</string>
+    <string name="algorithm_close_friends_label">Close Friends Boost</string>
+    <string name="algorithm_close_friends_desc">Prioritizes posts from your Close Friends list</string>
+    <string name="algorithm_popularity_label">Likes &amp; Popularity</string>
+    <string name="algorithm_popularity_desc">Boosts posts with high community engagement</string>
+    <string name="algorithm_media_label">Media Format Bias</string>
+    <string name="algorithm_media_desc">Balance between Photos and Reels</string>
+    <string name="algorithm_media_auto">Balanced (Auto)</string>
+    <string name="algorithm_media_photos">Photos First</string>
+    <string name="algorithm_media_reels">Reels First</string>
+    <string name="algorithm_adaptive_title">Adaptive View &amp; Swipe Learning</string>
+    <string name="algorithm_adaptive_desc">Adapts ranking based on how long you look at posts versus swiping past them.</string>
+    <string name="algorithm_affinity_title">Your Feed Affinity</string>
+    <string name="algorithm_affinity_dwell">Dwell time: %1$ds photos / %2$ds videos</string>
+    <string name="algorithm_affinity_ratio">%1$d%% Photos • %2$d%% Reels</string>
+    <string name="algorithm_affinity_stats">%1$d likes given • %2$d posts swiped past</string>
+    <string name="algorithm_reset_button">Reset Learned Affinity</string>
+    <string name="algorithm_reset_toast">Algorithm preferences and telemetry reset to defaults.</string>
+    <string name="algorithm_presets_label">Presets</string>
+    <string name="algorithm_preset_balanced">Balanced</string>
+    <string name="algorithm_preset_chrono">Chronological</string>
+    <string name="algorithm_preset_close_friends">Close Friends</string>
+    <string name="algorithm_preset_viral">Trending</string>
+    <string name="algorithm_preset_photos">Photo Journal</string>
+    <string name="profile_edit_username">Edit Username</string>
+    <string name="profile_username_label">Username</string>
+
+    <!-- Settings & Activity -->
+    <string name="settings_title">Settings and activity</string>
+    <string name="settings_search_hint">Search</string>
+    <string name="settings_section_account">Your account</string>
+    <string name="settings_section_usage">How you use Monogram</string>
+    <string name="settings_section_privacy">Who can see your content</string>
+    <string name="settings_section_app">Your app and media</string>
+    <string name="settings_section_login">Login</string>
+    <string name="settings_where_logged_in">Where you\'re logged in</string>
+    <string name="settings_where_logged_in_subtitle">Manage connected devices &amp; locations</string>
+    <string name="settings_edit_bio">Edit bio</string>
+    <string name="settings_change_photo">Change profile photo</string>
+    <string name="settings_change_pin">Change Secret PIN</string>
+    <string name="settings_saved">Saved</string>
+    <string name="settings_archive">Archive</string>
+    <string name="settings_your_activity">Your activity</string>
+    <string name="settings_profile_privacy">Profile privacy</string>
+    <string name="settings_privacy_public">Public</string>
+    <string name="settings_privacy_private">Private</string>
+    <string name="settings_blocked">Blocked</string>
+    <string name="settings_appearance">Appearance</string>
+    <string name="settings_no_matches">No matching settings found.</string>
+    <string name="settings_delete_account">Delete Account Permanently</string>
+    <string name="settings_delete_account_subtitle">Permanently erase your account, posts, messages &amp; profile</string>
+    <string name="settings_delete_account_confirm_title">Permanently delete @%1$s?</string>
+    <string name="settings_delete_account_confirm_body">This permanently removes your account, posts, reels, stories, direct messages, and followers. Your username will be released and this cannot be undone.</string>
+    <string name="settings_delete_account_confirm_cta">Delete Permanently</string>
+
+    <!-- Connected Devices -->
+    <string name="devices_title">Where you\'re logged in</string>
+    <string name="devices_count_single">1 device connected</string>
+    <string name="devices_count_plural">%1$d devices connected</string>
+    <string name="devices_this_device_section">This device</string>
+    <string name="devices_other_devices_section">Other devices</string>
+    <string name="devices_this_device_badge">This device</string>
+    <string name="devices_active_now">Active now</string>
+    <string name="devices_active_ago">Active %1$s</string>
+    <string name="devices_connected_from">Connected from %1$s</string>
+    <string name="devices_remove_cta">Remove</string>
+    <string name="devices_logout_all_others">Log out all other devices</string>
+    <string name="devices_no_other_devices">Your account is only logged in on this device.</string>
+    <string name="devices_empty">No connected devices found.</string>
+    <string name="devices_remove_confirm_title">Remove device?</string>
+    <string name="devices_remove_confirm_body">This will immediately sign out your account from %1$s (%2$s).</string>
+    <string name="devices_remove_current_body">Removing this device will immediately log you out on this phone.</string>
+    <string name="devices_remove_all_title">Log out all other devices?</string>
+    <string name="devices_remove_all_body">This will remove your account from %1$d other connected device(s). This device will stay signed in.</string>
+    <string name="devices_schema_hint">Make sure you have run the latest supabase_schema.sql in Supabase SQL Editor to enable connected devices.</string>
+
+    <!-- Change Password -->
+    <string name="settings_change_password">Change password</string>
+    <string name="settings_passkey">Passkey &amp; App Lock</string>
+    <string name="settings_passkey_subtitle">Face ID, Pattern, PIN, or Password</string>
+    <string name="change_password_title">Change Password</string>
+    <string name="change_password_body">Create a strong password for @%1$s using alphabets, numbers, and symbols. Hashed before leaving your device.</string>
+    <string name="change_password_new_label">New password</string>
+    <string name="change_password_confirm_label">Confirm password</string>
+    <string name="change_password_mismatch">Passwords do not match.</string>
+
+    <!-- Passkey & Biometric Lock -->
+    <string name="passkey_title">Passkey &amp; App Lock</string>
+    <string name="passkey_status_off">Passkey is off</string>
+    <string name="passkey_overview_subtitle">Protect Monogram with Face ID, Pattern, PIN, or Password on this device.</string>
+    <string name="passkey_lock_on_open">Require passkey when opening app</string>
+    <string name="passkey_lock_now_cta">Lock Now</string>
+    <string name="passkey_remove_cta">Remove</string>
+    <string name="passkey_choose_method">Choose passkey method</string>
+    <string name="passkey_type_biometric">Face ID / Biometrics &amp; Phone Lock</string>
+    <string name="passkey_type_biometric_sub">Use your phone\'s Face ID, fingerprint, pattern, PIN, or password</string>
+    <string name="passkey_type_pattern">Pattern Lock</string>
+    <string name="passkey_type_pattern_sub">Draw a 3×3 swipe pattern (4+ dots)</string>
+    <string name="passkey_type_pin">Passkey PIN</string>
+    <string name="passkey_type_pin_sub">Quick 4–6 digit numeric passkey</string>
+    <string name="passkey_type_password">Passkey Password</string>
+    <string name="passkey_type_password_sub">Custom alphanumeric passkey with strength check</string>
+    <string name="passkey_setup_pattern_title">Set Pattern Passkey</string>
+    <string name="passkey_setup_pin_title">Set PIN Passkey</string>
+    <string name="passkey_setup_password_title">Set Password Passkey</string>
+    <string name="passkey_pattern_step1">Draw your pattern (connect at least 4 dots)</string>
+    <string name="passkey_pattern_step2">Draw the same pattern again to confirm</string>
+    <string name="passkey_pin_helper">Choose a 4 to 6 digit passkey PIN stored securely as a salted hash on this device.</string>
+    <string name="passkey_pin_new_label">Passkey PIN (4–6 digits)</string>
+    <string name="passkey_pin_confirm_label">Confirm Passkey PIN</string>
+    <string name="passkey_password_new_label">New Passkey Password</string>
+    <string name="passkey_password_label">Passkey Password</string>
+    <string name="passkey_locked_title">Monogram Locked</string>
+    <string name="passkey_biometric_prompt_hint">Verify your identity using Face ID, fingerprint, or your phone screen lock.</string>
+    <string name="passkey_unlock_biometric_cta">Unlock with Face ID / Phone Lock</string>
+    <string name="passkey_draw_pattern_unlock">Draw your pattern to unlock</string>
+    <string name="passkey_enter_pin_unlock">Enter your passkey PIN</string>
+    <string name="passkey_unlock_cta">Unlock</string>
+    <string name="passkey_use_account_password">Sign in with account password instead</string>
+
+    <!-- Explore Tab -->
+    <string name="discover_title">Explore</string>
+    <string name="discover_subtitle">Personalized by recent trends &amp; creators you follow</string>
+    <string name="discover_spotlight_badge">#1 FOR YOU</string>
+    <string name="discover_empty_title">Nothing to explore yet</string>
+    <string name="discover_empty_subtitle">No public or followed posts match this filter right now. Pull to refresh or switch feeds.</string>
+    <string name="discover_empty_cta">Refresh Explore</string>
+    <string name="discover_refresh_cd">Refresh Explore feed</string>
+    <string name="explore_spotlight_score">#1 TRENDING • %1$d pts</string>
+    <string name="explore_rank_score">#%1$d • %2$d</string>
+    <string name="explore_mode_for_you">For You</string>
+    <string name="explore_mode_trending">Trending</string>
+    <string name="explore_mode_following">Following</string>
+    <string name="explore_empty_following_title">No posts from followed creators</string>
+    <string name="explore_empty_following_subtitle">Follow creators in For You or Search to see their personalized highlights here.</string>
+    <string name="explore_switch_for_you_cta">Browse For You</string>
+
+    <!-- Push Notifications -->
+    <string name="notif_channel_likes">Likes</string>
+    <string name="notif_channel_likes_desc">Alerts when someone likes your posts</string>
+    <string name="notif_channel_comments">Comments</string>
+    <string name="notif_channel_comments_desc">Alerts when someone comments on your posts</string>
+    <string name="notif_channel_followers">New Followers</string>
+    <string name="notif_channel_followers_desc">Alerts when someone follows or requests to follow you</string>
+    <string name="notif_title_like">New Like</string>
+    <string name="notif_title_comment">New Comment</string>
+    <string name="notif_title_follow">New Follower</string>
+    <string name="notif_title_follow_request">Follow Request</string>
+    <string name="notif_settings_title">Notifications</string>
+    <string name="notif_settings_subtitle_on">Likes, comments &amp; new followers</string>
+    <string name="notif_settings_subtitle_off">Push alerts paused</string>
+    <string name="notif_permission_banner_title">Turn on push notifications</string>
+    <string name="notif_permission_banner_body">Get instant alerts when someone likes, comments, or follows you.</string>
+    <string name="notif_permission_enable_cta">Enable</string>
+    <string name="notif_dismiss_cd">Dismiss notification</string>
+
+    <!-- Video Playback & Reels Polish -->
+    <string name="video_retry_cta">Retry</string>
+    <string name="video_save_play_cta">Cache &amp; Play</string>
+    <string name="video_open_browser_cta">Open Link</string>
+    <string name="video_playback_error">Could not load video stream</string>
+    <string name="video_err_offline_title">You\'re offline</string>
+    <string name="video_err_offline_hint">Reconnect to Wi-Fi or mobile data and tap Retry to load this video.</string>
+    <string name="video_err_timeout_title">Stream timed out</string>
+    <string name="video_err_timeout_hint">The video host took too long to respond. Retry or cache it locally.</string>
+    <string name="video_err_expired_title">Video unavailable</string>
+    <string name="video_err_expired_hint">This video expired or was removed from the remote media host.</string>
+    <string name="video_err_access_title">Stream blocked by host</string>
+    <string name="video_err_access_hint">The CDN rejected direct streaming. Try Cache &amp; Play or open the link.</string>
+    <string name="video_err_unreachable_title">Host unreachable</string>
+    <string name="video_err_unreachable_hint">Could not reach the media server. Your network may block this host.</string>
+    <string name="video_err_invalid_title">Unreadable video format</string>
+    <string name="video_err_invalid_hint">The server returned an invalid or corrupted media stream.</string>
+    <string name="video_err_codec_title">Playback decoder error</string>
+    <string name="video_err_codec_hint">This device struggled to decode the stream. Try Cache &amp; Play.</string>
+    <string name="video_err_generic_hint">Automatic stream recovery failed. Tap Retry or Cache &amp; Play.</string>
+    <string name="reel_post_actions_section">Post Actions</string>
+    <string name="reel_exit_fullscreen">Exit Full Screen</string>
+
+    <!-- Private Post / Reel / Story Visibility -->
+    <string name="create_visibility_label">Visibility</string>
+    <string name="create_visibility_public">Public</string>
+    <string name="create_visibility_private">Private</string>
+    <string name="create_visibility_private_hint">Only you can see this private item.</string>
+    <string name="private_badge_label">Private</string>
+
+    <!-- Stealth Developer Vault & Monitor -->
+    <string name="nav_monitor">Monitor</string>
+    <string name="dev_monitor_title">Developer Monitor</string>
+    <string name="dev_vault_signin_title">Developer Access</string>
+    <string name="dev_vault_activate_title">Activate Developer Vault</string>
+    <string name="dev_vault_handle_locked">@thecreator · Device-Locked</string>
+    <string name="dev_vault_signin_subtitle">Enter your developer password and verify your identity to open the hidden monitor session.</string>
+    <string name="dev_vault_activate_subtitle">First-time activation locks @thecreator to your password and this device permanently.</string>
+    <string name="dev_vault_password_label">Developer Password</string>
+    <string name="dev_vault_create_password_label">Create Developer Password</string>
+    <string name="dev_vault_confirm_password_label">Confirm Developer Password</string>
+    <string name="dev_vault_signin_cta">Verify &amp; Enter</string>
+    <string name="dev_vault_activate_cta">Verify &amp; Activate</string>
+    <string name="dev_face_lock_title">Developer Verification Required</string>
+    <string name="dev_face_lock_subtitle">Confirm your biometrics or device lock to unlock your hidden developer session.</string>
+    <string name="dev_face_lock_cta">Verify to Unlock</string>
+
+    <!-- Group Chats & Live Calling -->
+    <string name="action_retry">Retry</string>
+    <string name="action_done">Done</string>
+    <string name="action_send_cd">Send message</string>
+    <string name="action_remove_cd">Remove</string>
+    <string name="messages_filter_all">All</string>
+    <string name="messages_filter_direct">Direct</string>
+    <string name="messages_filter_groups">Groups</string>
+    <string name="group_create_title">New Group</string>
+    <string name="group_name_label">Group name</string>
+    <string name="group_name_hint">e.g. Weekend Crew</string>
+    <string name="group_search_members_hint">Search @username to add…</string>
+    <string name="group_create_cta">Create Group (%1$d)</string>
+    <string name="group_inbox_empty">No group chats yet. Tap the group icon above to create one.</string>
+    <string name="group_member_count_short">%1$d members</string>
+    <string name="group_members_tap_info">%1$d members • Tap for info</string>
+    <string name="group_info_cd">Group info</string>
+    <string name="group_info_title">Group Info</string>
+    <string name="group_members_heading">Members (%1$d)</string>
+    <string name="group_add_members">Add Members</string>
+    <string name="group_add_selected_cta">Add %1$d Selected</string>
+    <string name="group_admin_badge">Admin</string>
+    <string name="group_remove_member_cd">Remove member</string>
+    <string name="group_leave_cta">Leave Group</string>
+    <string name="group_leave_confirm_title">Leave group?</string>
+    <string name="group_leave_confirm_body">You will stop receiving messages and calls from \"%1$s\".</string>
+    <string name="group_chat_empty">Send a message, photo, or voice note to start the group conversation.</string>
+    <string name="group_input_hint">Message group…</string>
+
+    <!-- Voice & Video Calls -->
+    <string name="call_start_voice_cd">Start voice call</string>
+    <string name="call_start_video_cd">Start video call</string>
+    <string name="call_live_badge">LIVE CALL</string>
+    <string name="call_ongoing_voice">Ongoing Voice Call</string>
+    <string name="call_ongoing_video">Ongoing Video Call</string>
+    <string name="call_participants_in_call">%1$d in call</string>
+    <string name="call_join_button">Join</string>
+    <string name="call_incoming_voice">Incoming Voice Call</string>
+    <string name="call_incoming_video">Incoming Video Call</string>
+    <string name="call_incoming_group_from">Started by @%1$s</string>
+    <string name="call_ringing_subtitle">Ringing…</string>
+    <string name="call_decline_cd">Decline call</string>
+    <string name="call_accept_cd">Accept call</string>
+    <string name="call_decline_label">Decline</string>
+    <string name="call_accept_label">Accept</string>
+    <string name="call_permissions_needed">Microphone and camera access is required for live calls.</string>
+    <string name="call_grant_permissions_cta">Allow Access</string>
+    <string name="call_toggle_mute_cd">Toggle microphone mute</string>
+    <string name="call_toggle_camera_cd">Toggle camera</string>
+    <string name="call_flip_camera_cd">Flip camera</string>
+    <string name="call_toggle_speaker_cd">Toggle speakerphone</string>
+    <string name="call_end_cd">End call</string>
+    <string name="call_screen_share_cd">Share screen</string>
+    <string name="call_stop_screen_share_cd">Stop screen sharing</string>
+    <string name="call_stop_screen_share">Stop Sharing</string>
+    <string name="call_sharing_screen_banner">Sharing your screen</string>
+    <string name="call_screen_share_channel_name">Screen Sharing</string>
+    <string name="call_screen_share_notif_title">Screen sharing active</string>
+    <string name="call_screen_share_notif_body">Your screen is being shared in a Monogram call.</string>
+    <string name="notif_channel_calls">Incoming Calls</string>
+    <string name="notif_channel_calls_desc">High-priority alerts for incoming voice and video calls</string>
+    <string name="call_notif_incoming_voice_title">Incoming Voice Call</string>
+    <string name="call_notif_incoming_video_title">Incoming Video Call</string>
+    <string name="call_notif_incoming_body">\@%1$s is calling you on Monogram</string>
+    <string name="call_notif_incoming_group_body">\@%1$s started a call in %2$s</string>
+    <string name="call_banner_answer">Answer</string>
+    <string name="call_banner_decline">Decline</string>
+
+    <!-- Photo Studio / Advanced Photo Editor -->
+    <string name="photo_editor_title">Photo Studio</string>
+    <string name="photo_editor_edit_cta">Edit Photo</string>
+    <string name="photo_editor_edited_badge">Edited</string>
+    <string name="photo_editor_revert_cta">Revert</string>
+    <string name="photo_editor_apply">Apply</string>
+    <string name="photo_editor_reset">Reset</string>
+    <string name="photo_editor_undo_cd">Undo edit</string>
+    <string name="photo_editor_redo_cd">Redo edit</string>
+    <string name="photo_editor_compare_cd">Hold to compare original</string>
+    <string name="photo_editor_original_badge">ORIGINAL</string>
+    <string name="photo_editor_tab_filters">Filters</string>
+    <string name="photo_editor_tab_adjust">Adjust</string>
+    <string name="photo_editor_tab_crop">Crop</string>
+    <string name="photo_editor_tab_markup">Markup</string>
+    <string name="photo_editor_intensity">Intensity</string>
+    <string name="photo_editor_draw_mode">Draw</string>
+    <string name="photo_editor_text_mode">Text</string>
+    <string name="photo_editor_add_text">Add Text</string>
+    <string name="photo_editor_undo_stroke">Undo Stroke</string>
+    <string name="photo_editor_straighten">Straighten</string>
+    <string name="photo_editor_rotate_left_cd">Rotate 90 degrees left</string>
+    <string name="photo_editor_rotate_right_cd">Rotate 90 degrees right</string>
+    <string name="photo_editor_flip_cd">Flip horizontally</string>
+    <string name="photo_editor_saving">Rendering photo…</string>
+    <string name="photo_editor_tab_ai_edit">AI Edit</string>
+    <string name="photo_editor_ai_prompt_hint">Describe your AI edit (e.g. neon rain twilight, warm studio glow)…</string>
+    <string name="photo_editor_ai_run_cta">Run AI Edit</string>
+    <string name="photo_editor_ai_working">FLUX Klein is transforming your photo…</string>
+    <string name="photo_editor_ai_badge">AI EDITED</string>
+
+    <!-- FLUX AI Photo Studio (Create Tab) -->
+    <string name="ai_studio_cta">AI Photo Studio</string>
+    <string name="ai_studio_title">FLUX AI Studio</string>
+    <string name="ai_studio_subtitle">Powered by FLUX 3 Klein • Private Server Proxy</string>
+    <string name="ai_studio_prompt_label">Describe your shot</string>
+    <string name="ai_studio_prompt_placeholder">e.g. Moody neon rain reflections on a Tokyo alley, 35mm Leica lens…</string>
+    <string name="ai_studio_style_label">Aesthetic Style</string>
+    <string name="ai_studio_aspect_label">Aspect Ratio</string>
+    <string name="ai_studio_generate_cta">Generate with FLUX</string>
+    <string name="ai_studio_generating">Rendering with FLUX 3 Klein…</string>
+    <string name="ai_studio_add_to_draft">Add to Draft</string>
+    <string name="ai_studio_regenerate">Regenerate</string>
+    <string name="ai_studio_imagine_placeholder">Imagine Something…✦˚</string>
+    <string name="ai_studio_attach_cd">Attach reference photo for AI remix</string>
+    <string name="ai_studio_presets_cd">Toggle style and aspect presets</string>
+    <string name="ai_studio_inspire_cd">Insert creative prompt idea</string>
+    <string name="ai_studio_submit_cd">Generate with FLUX</string>
+    <string name="ai_studio_tag_create">Create An Image</string>
+    <string name="ai_studio_tag_remix">Style Remix</string>
+    <string name="ai_studio_tag_more">More Ideas</string>
+    <string name="ai_studio_ref_photo_attached">Reference photo • AI Remix</string>
+    <string name="ai_studio_remove_ref_cd">Remove reference photo</string>
+
+    <!-- AI-Powered Explore & Discover -->
+    <string name="explore_ai_vibe_toggle">AI Vibe</string>
+    <string name="explore_ai_placeholder">Try a mood: \"moody rain neon\" or \"golden portraits\"…</string>
+    <string name="explore_ai_vibes_heading">AI CURATED VIBES</string>
+    <string name="explore_ai_active_badge">AI Match</string>
+    <string name="explore_ai_clear_vibe">Clear Vibe</string>
+
+    <!-- Custom Backdrop & Creator Insights -->
+    <string name="backdrop_studio_title">Backdrop Photo &amp; Blur</string>
+    <string name="backdrop_studio_subtitle">Upload your own wallpaper and tune blur depth behind the 3D liquid glass</string>
+    <string name="backdrop_upload_photo">Upload Photo</string>
+    <string name="backdrop_change_photo">Change Photo</string>
+    <string name="backdrop_reset_silk">Reset to Silk</string>
+    <string name="backdrop_blur_label">Backdrop Blur</string>
+    <string name="profile_add_story">Add Story</string>
+    <string name="profile_insights">Insights</string>
+    <string name="profile_share_cd">Share profile</string>
+    <string name="creator_insights_title">Creator Insights</string>
+    <string name="creator_insights_subtitle">Live engagement computed from your published posts</string>
+    <string name="theme_pill_amoled">AMOLED</string>
+    <string name="theme_pill_white">WHITE</string>
+    <string name="theme_toggle_cd">Switch AMOLED Black and Pure White theme</string>
+    <string name="comments_post_cta">Post</string>
+    <string name="new_chat_to_label">To:</string>
+    <string name="new_chat_suggested_creators">Suggested Creators</string>
+    <string name="new_chat_action_chat">Chat ›</string>
+    <string name="activity_enabled_cta">Enabled</string>
+
+    <!-- Multi-Account Switcher -->
+    <string name="accounts_switcher_title">Accounts</string>
+    <string name="accounts_switcher_subtitle">Switch between signed-in accounts or add another</string>
+    <string name="accounts_active_badge">Active</string>
+    <string name="accounts_switch_cd">Open account switcher</string>
+    <string name="accounts_remove_cd">Remove @%1$s from this device</string>
+    <string name="accounts_remove_confirm_title">Log out of @%1$s?</string>
+    <string name="accounts_remove_confirm_body">This removes @%1$s from your quick account switcher on this device. You can sign back in anytime.</string>
+    <string name="accounts_remove_confirm_cta">Log Out</string>
+    <string name="accounts_add_login_cta">Add Existing Account</string>
+    <string name="accounts_add_create_cta">Create New Account</string>
+    <string name="accounts_add_screen_tagline">Add another account to switch seamlessly anytime.</string>
+    <string name="accounts_cancel_add">Cancel</string>
+    <string name="accounts_saved_section_label">Saved Accounts</string>
+    <string name="accounts_tap_to_switch">Tap to switch</string>
+    <string name="settings_accounts_row">Accounts Center</string>
+    <string name="settings_accounts_subtitle">Switch accounts or add another handle</string>
+    <string name="settings_accounts_count_short">%1$d signed in ›</string>
+    <string name="profile_logout_user">Log Out @%1$s</string>
+
+    <!-- Video Processing Pipeline -->
+    <string name="video_pipeline_title">Web Video Pipeline</string>
+    <string name="video_pipeline_subtitle">Auto-extracts thumbnail, compresses to H.264/AAC, and applies MP4 FastStart before upload</string>
+    <string name="video_pipeline_cover_badge">COVER</string>
+    <string name="video_pipeline_cover_label">Cover Frame</string>
+    <string name="video_pipeline_cover_auto">Auto-picked clearest frame</string>
+    <string name="video_pipeline_quality_label">Output Resolution</string>
+    <string name="video_pipeline_web_badge">H.264 • AAC • FastStart MP4</string>
+    <string name="video_pipeline_stage_thumb">Thumb</string>
+    <string name="video_pipeline_stage_compress">Encode</string>
+    <string name="video_pipeline_stage_faststart">Web MP4</string>
+    <string name="video_pipeline_stage_upload">Upload</string>
+
+    <!-- Branded Media Watermark & End-Cards -->
+    <string name="share_watermark_toggle">Monogram Glass Watermark &amp; End-Card</string>
+    <string name="share_watermark_subtitle">Adds translucent Monogram • @handle pill &amp; 1.5s Reel end-card</string>
+    <string name="share_exporting_photo">Rendering watermarked photo…</string>
+    <string name="share_exporting_reel">Rendering Reel watermark &amp; end-card (%1$d%%)…</string>
+    <string name="share_branded_reel_cta">Share Branded Reel</string>
+    <string name="photo_editor_share_cta">Share</string>
+    <string name="share_export_failed">Could not export branded media right now.</string>
+
+    <!-- Founder Invite Passes & Username Scarcity -->
+    <string name="founder_passes_button">Founder Passes</string>
+    <string name="founder_passes_title">Founder Invite Passes</string>
+    <string name="founder_passes_subtitle">Invite friends to skip the rare 3–4 letter handle queue and unlock the prismatic Founder Ring.</string>
+    <string name="founder_passes_remaining">%1$d of %2$d passes ready to share</string>
+    <string name="founder_ring_unlocked_badge">FOUNDER RING ACTIVE</string>
+    <string name="founder_code_copy">Copy</string>
+    <string name="founder_code_share">Invite</string>
+    <string name="founder_code_copied_toast">Copied invite code %1$s</string>
+    <string name="founder_redeem_heading">Have a Founder Code?</string>
+    <string name="founder_redeem_hint">Enter MONO-XXXX-XX</string>
+    <string name="founder_redeem_cta">Unlock Ring</string>
+    <string name="founder_redeem_success">Founder Ring unlocked on your profile!</string>
+    <string name="founder_redeem_invalid">Enter a valid Monogram Founder code (e.g. MONO-A1B2-C3).</string>
+    <string name="scarcity_rare_title">Rare 3–4 Letter Handle</string>
+    <string name="scarcity_rare_body">Short handles like @%1$s are protected by Founder scarcity. Enter a Founder Invite Code to claim instantly with a prismatic Founder Ring, or join the live priority queue.</string>
+    <string name="scarcity_queue_badge">Live Queue • #%1$d in line</string>
+    <string name="scarcity_code_optional_label">Founder Invite Code (Optional)</string>
+    <string name="scarcity_code_placeholder">MONO-XXXX-XX for instant VIP ring</string>
+    <string name="scarcity_claim_with_code">Claim Rare Handle + Founder Ring</string>
+    <string name="scarcity_join_queue_cta">Join Queue (#%1$d) &amp; Claim</string>
+
+    <!-- Offline QR / Nearby Handshake Drops -->
+    <string name="handshake_title">Liquid Glass Handshake</string>
+    <string name="handshake_tab_card">My Card</string>
+    <string name="handshake_tab_scan">Scan QR</string>
+    <string name="handshake_profile_cd">Open QR and NFC Contact Card</string>
+    <string name="handshake_group_drop_cd">Open 24h Event Drop QR and NFC Card</string>
+    <string name="handshake_nfc_ready">NFC Tap Ready • Hold phones together</string>
+    <string name="handshake_nfc_unavailable">QR Ready • Share or scan nearby</string>
+    <string name="handshake_mode_follow">Follow Profile</string>
+    <string name="handshake_mode_chat">Direct Chat</string>
+    <string name="handshake_event_drop_title">24h Event Photo Drop</string>
+    <string name="handshake_event_drop_badge">Expires in 24h</string>
+    <string name="handshake_share_qr_cta">Share QR Card</string>
+    <string name="handshake_copy_link_cta">Copy Link</string>
+    <string name="handshake_scan_hint">Point camera at a friend\'s Monogram QR card</string>
+    <string name="handshake_camera_permission_needed">Camera permission is needed to scan nearby QR cards.</string>
+    <string name="handshake_grant_camera_cta">Enable Camera</string>
+    <string name="handshake_paste_label">Or paste a monogram://handshake link</string>
+    <string name="handshake_paste_cta">Connect</string>
+    <string name="handshake_connected_toast">Handshake connected: %1$s</string>
+
+    <!-- One-Tap Remix Style -->
+    <string name="remix_look_cta">Remix Look</string>
+    <string name="remix_look_cd">Remix this post look on your own photo</string>
+    <string name="remix_applied_banner">Remixing @%1$s\'s look</string>
+    <string name="remix_ready_toast">Style pre-applied • Picked from @%1$s</string>
+
+    <!-- Live Co-Watching & Floating PiP Call Bubbles -->
+    <string name="cowatch_start_cta">Co-Watch</string>
+    <string name="cowatch_start_cd">Co-watch Reels together in sync</string>
+    <string name="cowatch_synced_badge">Co-Watching • Synced with %1$s</string>
+    <string name="cowatch_live_pill">LIVE CO-WATCH</string>
+    <string name="cowatch_expand_call_cd">Return to full call view</string>
+    <string name="cowatch_react_cd">Send live reaction</string>
+
+    <!-- Interactive Algorithm Dial -->
+    <string name="algo_dial_title">Algorithm Dial</string>
+    <string name="algo_dial_stop_chrono">Friends Chrono</string>
+    <string name="algo_dial_stop_local">Local Buzz</string>
+    <string name="algo_dial_stop_viral">Viral Heat</string>
+    <string name="algo_dial_stop_fresh">Fresh Creators</string>
+    <string name="algo_dial_tune_cd">Open full Algorithm Decider</string>
+    <string name="algorithm_local_buzz_label">Local &amp; Campus Buzz</string>
+    <string name="algorithm_local_buzz_desc">Highlights location-tagged posts and nearby community energy</string>
+    <string name="algorithm_fresh_creators_label">Fresh Creators</string>
+    <string name="algorithm_fresh_creators_desc">Surfaces emerging accounts you haven\'t interacted with yet</string>
+
+    <!-- Stealth Privacy & Vault Mode -->
+    <string name="stealth_decoy_section_title">Stealth Decoy Lock</string>
+    <string name="stealth_decoy_section_sub">Unlocking with a secondary pattern or PIN silently opens your decoy account.</string>
+    <string name="stealth_decoy_active_badge">Decoy Active (%1$s)</string>
+    <string name="stealth_decoy_target_label">Target Account for Decoy</string>
+    <string name="stealth_decoy_clean_mode">Keep Current / Clean Decoy</string>
+    <string name="stealth_decoy_set_pattern">Set Decoy Pattern</string>
+    <string name="stealth_decoy_set_pin">Set Decoy PIN</string>
+    <string name="stealth_decoy_remove">Disable Decoy</string>
+    <string name="stealth_decoy_same_as_primary">Decoy must be different from your primary passkey.</string>
+    <string name="vault_filter_pill">Vault (%1$d)</string>
+    <string name="vault_lock_chat_action">Hide in Stealth Vault</string>
+    <string name="vault_unlock_chat_action">Move Out of Vault</string>
+    <string name="vault_locked_title">Stealth DM Vault</string>
+    <string name="vault_locked_subtitle">Verify biometrics or device lock to view %1$d hidden thread(s).</string>
+    <string name="vault_unlock_cta">Unlock Vault</string>
+    <string name="vault_relock_cta">Lock Vault</string>
+    <string name="vault_empty">Long-press any DM thread to hide it behind biometric verification.</string>
+
+    <!-- Stealth Privacy & Vault Mode (extra enrollment labels) -->
+    <string name="stealth_decoy_title">Stealth Decoy Lock</string>
+    <string name="stealth_decoy_subtitle">Set a secondary pattern or PIN that silently opens a clean decoy account.</string>
+    <string name="stealth_decoy_active_sub">Active %1$s decoy • Opens %2$s</string>
+    <string name="stealth_decoy_clear">Remove</string>
+    <string name="stealth_decoy_pattern_title">Set Decoy Pattern</string>
+    <string name="stealth_decoy_pattern_step1">Draw your secret decoy pattern (at least 4 dots)</string>
+    <string name="stealth_decoy_pattern_step2">Draw the decoy pattern again to confirm</string>
+    <string name="stealth_decoy_pin_title">Set Decoy PIN</string>
+    <string name="stealth_decoy_pin_helper">Enter a 4–6 digit PIN distinct from your primary PIN.</string>
+    <string name="stealth_decoy_pin_new_label">New decoy PIN</string>
+
+    <!-- End-to-End Encryption (E2EE) -->
+    <string name="e2ee_badge_label">E2EE</string>
+    <string name="e2ee_verified_badge_label">E2EE Verified</string>
+    <string name="e2ee_dialog_title">End-to-End Encrypted</string>
+    <string name="e2ee_dm_dialog_body">Messages, photos, and voice notes in this chat are encrypted on your device with AES-256-GCM before leaving your phone. Scan each other\'s Liquid Glass QR/NFC card in person to upgrade to verified ECDH P-256 keys.</string>
+    <string name="e2ee_dm_verified_body">ECDH P-256 keys verified with @%1$s. Messages, photos, and voice notes are sealed with AES-256-GCM keys that never leave your devices.</string>
+    <string name="e2ee_group_dialog_body">Messages, photos, and voice notes in this group are encrypted on-device with AES-256-GCM before upload so storage servers only ever hold ciphertext.</string>
+    <string name="e2ee_safety_number_label">Safety Fingerprint</string>
+    <string name="e2ee_verify_qr_cta">Verify via QR / NFC</string>
+    <string name="e2ee_call_dtls_badge">DTLS-SRTP E2EE</string>
+
+    <!-- UI String Aliases for Dial, Founder Passes, Handshake, Remix & Co-Watch -->
+    <string name="dial_title">DIAL</string>
+    <string name="dial_stop_friends">Friends Chrono</string>
+    <string name="dial_stop_local">Local Buzz</string>
+    <string name="dial_stop_viral">Viral Heat</string>
+    <string name="dial_stop_fresh">Fresh Creators</string>
+    <string name="dial_expand_cd">Open full Algorithm Decider</string>
+    <string name="cowatch_return_to_call">Return to full call</string>
+    <string name="founder_ring_unlocked">FOUNDER RING</string>
+    <string name="founder_queue_position">Rare Handle Queue • #%1$d in line</string>
+    <string name="founder_redeem_label">Redeem a Founder Invite Code</string>
+    <string name="founder_code_hint">MONO-XXXX-XX</string>
+    <string name="founder_copy_code">Copy invite code</string>
+    <string name="founder_share_invite">Invite</string>
+    <string name="founder_rare_handle_title">Rare 3–4 Letter Handle</string>
+    <string name="founder_rare_handle_body">Enter a Founder Invite Code to fast-track and unlock the prismatic Founder Ring, or claim your spot in the live priority queue.</string>
+    <string name="handshake_tab_my_card">My Card</string>
+    <string name="handshake_mode_profile">Follow Profile</string>
+    <string name="handshake_card_title">Liquid Glass Handshake</string>
+    <string name="handshake_event_drop_subtitle">Friends nearby can scan or tap NFC within 24 hours to join this shared photo drop.</string>
+    <string name="handshake_share_card">Share QR Card</string>
+    <string name="handshake_camera_required">Camera access is needed to scan nearby Monogram QR cards.</string>
+    <string name="remix_look_pill">Remix Look</string>
+
+    <!-- Feature 1: Offline Mesh Mode (Zero-Internet Chat & Media Drops) -->
+    <string name="mesh_title">Offline Mesh</string>
+    <string name="mesh_pill_label">Offline Mesh</string>
+    <string name="mesh_subtitle">Zero-internet local chat, voice notes &amp; photo drops within 50–100m via Bluetooth &amp; Wi-Fi Direct.</string>
+    <string name="mesh_zero_internet_badge">ZERO-INTERNET P2P • E2EE</string>
+    <string name="mesh_host_card_title">Start a Local Drop Room</string>
+    <string name="mesh_room_name_hint">Room name (e.g. Campus Quad, Train Car 4)…</string>
+    <string name="mesh_host_cta">Host Local Room</string>
+    <string name="mesh_scan_cta">Scan Nearby Rooms</string>
+    <string name="mesh_stop_scan_cta">Stop Scanning</string>
+    <string name="mesh_leave_room_cta">Leave</string>
+    <string name="mesh_discovered_heading">Nearby Rooms &amp; Peers</string>
+    <string name="mesh_scanning_hint">Listening over Bluetooth &amp; Wi-Fi Direct (50–100m range)…</string>
+    <string name="mesh_no_rooms_yet">No nearby drop rooms detected yet. Host one or ask a friend to start a room.</string>
+    <string name="mesh_join_cta">Join</string>
+    <string name="mesh_connecting_label">Connecting…</string>
+    <string name="mesh_connected_count">%1$d nearby connected</string>
+    <string name="mesh_waiting_for_peers">Broadcasting room • waiting for nearby phones to join</string>
+    <string name="mesh_permissions_title">Nearby Radio Permissions</string>
+    <string name="mesh_permissions_body">Monogram needs Bluetooth &amp; Nearby Wi-Fi Direct access to discover phones around you without internet or mobile data.</string>
+    <string name="mesh_grant_permissions_cta">Enable Offline Radios</string>
+    <string name="mesh_input_hint">Message local room (zero internet)…</string>
+    <string name="mesh_empty_room_hint">Drop a photo, record a voice note, or send a text. Messages hop directly across nearby phones with E2EE.</string>
+    <string name="mesh_drop_photo_cd">Drop photo into local room</string>
+    <string name="mesh_record_voice_cd">Record offline voice note</string>
+    <string name="mesh_send_cd">Send mesh message</string>
+    <string name="mesh_relay_hop_badge">Relay • %1$d hop</string>
+    <string name="mesh_transferring_media">Receiving media (%1$d%%)…</string>
+    <string name="mesh_unavailable_fallback">Nearby Connections requires Bluetooth/Wi-Fi Direct and Google Play Services on this device.</string>
+
+    <!-- Feature 2: Gyroscope 3D Depth Posts & Live Shader Refraction -->
+    <string name="depth_3d_badge_ml">3D • DEPTH</string>
+    <string name="depth_3d_badge_live">3D • LIVE</string>
+    <string name="depth_3d_badge_off">2D</string>
+    <string name="depth_3d_toggle_cd">Toggle 3D gyroscope depth parallax</string>
+    <string name="depth_3d_recenter_cd">Recenter 3D gyroscope tilt</string>
+    <string name="depth_3d_feed_pill_on">3D Depth</string>
+    <string name="depth_3d_feed_pill_off">3D Off</string>
+
+    <!-- Feature 3: Real-Time Multilingual Voice Notes & Call Captions -->
+    <string name="voice_transcript_cta">Transcript</string>
+    <string name="voice_hide_transcript_cta">Hide</string>
+    <string name="voice_translate_cta">Translate</string>
+    <string name="voice_original_label">Original</string>
+    <string name="voice_summary_cta">AI Summary</string>
+    <string name="voice_summary_badge">AI TL;DR</string>
+    <string name="voice_transcribing">Transcribing speech…</string>
+    <string name="voice_translating">Translating (%1$s)…</string>
+    <string name="voice_unavailable_api">Tap mic to dictate or play on Android 13+ for file STT</string>
+    <string name="voice_no_speech_detected">No clear speech detected in this voice note.</string>
+    <string name="voice_saved_read_time">Read in ~3s (%1$d words)</string>
+    <string name="call_captions_cd">Toggle live multilingual call captions</string>
+    <string name="call_captions_title">LIVE CAPTIONS</string>
+    <string name="call_captions_listening">Listening for speech…</string>
+    <string name="call_captions_muted">Mic muted • Peer captions active</string>
+    <string name="call_captions_translate_to">Translate to</string>
+    <string name="call_captions_unavailable">Speech recognition service unavailable on this device</string>
+
+    <!-- Feature 4: Interactive Live Canvas Inside Group Chats -->
+    <string name="canvas_title">Live Canvas</string>
+    <string name="canvas_open_cd">Open interactive Live Canvas</string>
+    <string name="canvas_minimize_cd">Minimize Live Canvas</string>
+    <string name="canvas_close_cd">Close Live Canvas</string>
+    <string name="canvas_live_banner_active">Live Canvas active (%1$s) • Tap to join</string>
+    <string name="canvas_draw_hint">Draw together live</string>
+    <string name="canvas_undo_cd">Undo my last stroke</string>
+    <string name="canvas_clear_cd">Clear canvas</string>
+    <string name="canvas_drop_to_chat">Post Snapshot</string>
+    <string name="canvas_music_pick_audio">Pick Audio</string>
+    <string name="canvas_music_dj_by">Synced DJ • @%1$s</string>
+    <string name="canvas_timer_add_min">+1m</string>
+    <string name="canvas_timer_reset">Reset</string>
+    <string name="canvas_game_join_x">Join X</string>
+    <string name="canvas_game_join_o">Join O</string>
+    <string name="canvas_game_rematch">Rematch</string>
+    <string name="canvas_game_turn">Turn: %1$s</string>
+    <string name="canvas_game_winner">%1$s Wins!</string>
+    <string name="canvas_game_draw">Draw Match!</string>
+
+    <!-- Feature 5: One-Tap AI Director for Reels -->
+    <string name="ai_director_title">AI Director</string>
+    <string name="ai_director_subtitle">Drop 3–6 raw clips • Auto beats, dead-air trim &amp; grade</string>
+    <string name="ai_director_card_cta">One-Tap Reel Cut</string>
+    <string name="ai_director_pick_clips">Pick 3–6 Clips</string>
+    <string name="ai_director_add_clips">Add Clips</string>
+    <string name="ai_director_pick_audio">Custom Audio</string>
+    <string name="ai_director_vibe_label">Vibe &amp; Color Grade</string>
+    <string name="ai_director_audio_label">Beat Track</string>
+    <string name="ai_director_run_cta">Direct &amp; Render Reel</string>
+    <string name="ai_director_apply_cta">Use in Reel</string>
+    <string name="ai_director_empty_clips">Drop 3–6 raw clips (or photos) — AI Director trims dead air, detects beats &amp; syncs cuts automatically.</string>
+    <string name="ai_director_beats_badge">%1$d BPM • %2$d Cuts</string>
+    <string name="ai_director_dead_air_saved">Trimmed %1$s dead air</string>
+
+    <!-- Feature 6: Hardware-Level Ghost Mode & Anti-Leak Shield -->
+    <string name="ghost_mode_title">Hardware Ghost Shield</string>
+    <string name="ghost_mode_active_banner">GHOST SHIELD ON • SCREENSHOTS &amp; RECORDING BLOCKED</string>
+    <string name="ghost_mode_toggle_cd">Toggle Hardware Ghost Mode screenshot shield</string>
+    <string name="ghost_mode_toggle_label">Block Screenshots &amp; Screen Recording</string>
+    <string name="ghost_mode_toggle_sub">Enforces Android OS FLAG_SECURE in this chat and hides Recents preview.</string>
+    <string name="ghost_mode_capture_detected">Screen capture blocked by Hardware Ghost Shield</string>
+    <string name="ghost_mode_exif_title">Automatic EXIF &amp; GPS Stripper</string>
+    <string name="ghost_mode_exif_sub">Active on every photo &amp; video upload — strips GPS coordinates, camera model, serials, and timestamps before upload.</string>
+    <string name="ghost_mode_exif_always_on">ALWAYS ON</string>
+    <string name="ghost_mode_exif_stats">%1$d uploads scrubbed • %2$d metadata tags stripped • %3$d GPS leaks blocked</string>
+    <string name="ghost_mode_enable_action">Enable Ghost Shield (FLAG_SECURE)</string>
+    <string name="ghost_mode_disable_action">Disable Ghost Shield</string>
+    <string name="ghost_mode_badge_short">GHOST</string>
+    <string name="passkey_switch_to_pin">Use PIN</string>
+    <string name="passkey_switch_to_pattern">Use Pattern</string>
+    <string name="passkey_switch_to_primary">Use %1$s</string>
+    <string name="decoy_sandbox_empty_inbox">No conversations yet. Start a chat with someone new.</string>
+    <string name="decoy_sandbox_lock_cta">Lock App</string>
+
+    <!-- Feature 7: Ultrasonic Silent Beam (Data Over Inaudible Sound) -->
+    <string name="ultrasonic_title">Silent Beam</string>
+    <string name="ultrasonic_subtitle">Data over inaudible 18–20 kHz sound • Zero QR, Bluetooth, or internet</string>
+    <string name="ultrasonic_open_cd">Open Ultrasonic Silent Beam</string>
+    <string name="ultrasonic_tab_beam">Beam</string>
+    <string name="ultrasonic_tab_listen">Listen</string>
+    <string name="ultrasonic_type_profile">Profile</string>
+    <string name="ultrasonic_type_chat_key">Chat Key</string>
+    <string name="ultrasonic_type_room">Room Invite</string>
+    <string name="ultrasonic_type_drop">Silent Drop</string>
+    <string name="ultrasonic_drop_input_label">Secret Note or Code (max 32 chars)</string>
+    <string name="ultrasonic_drop_input_placeholder">Meet at rooftop gate #4</string>
+    <string name="ultrasonic_start_beam_cta">Transmit Silent Beam</string>
+    <string name="ultrasonic_stop_beam_cta">Stop Beaming</string>
+    <string name="ultrasonic_start_listen_cta">Listen for Silent Beam</string>
+    <string name="ultrasonic_stop_listen_cta">Stop Listening</string>
+    <string name="ultrasonic_grant_mic_cta">Allow Mic &amp; Listen</string>
+    <string name="ultrasonic_no_mic_hardware">Microphone Unavailable</string>
+    <string name="ultrasonic_ready_beam_hint">Ready to transmit %1$s (%2$ss burst)</string>
+    <string name="ultrasonic_ready_listen_hint">Hold phones within 1 meter on %1$s</string>
+    <string name="ultrasonic_mic_unprocessed_badge">UNPROCESSED 44.1 kHz ULTRASONIC MIC ACTIVE</string>
+    <string name="ultrasonic_mic_standard_badge">44.1 kHz WIDEBAND MIC • TIP: SWITCH TO 16–18 kHz ON OLDER MICS</string>
+    <string name="ultrasonic_received_profile">PROFILE RECEIVED</string>
+    <string name="ultrasonic_received_chat_key">ENCRYPTED CHAT KEY</string>
+    <string name="ultrasonic_received_room">SECRET ROOM INVITE</string>
+    <string name="ultrasonic_received_drop">SILENT NOTE DROP</string>
+    <string name="ultrasonic_open_profile_cta">Open Profile</string>
+    <string name="ultrasonic_open_chat_cta">Open Encrypted Chat</string>
+    <string name="ultrasonic_join_room_cta">Join Room</string>
+    <string name="ultrasonic_copy_drop_cta">Copy Drop</string>
+    <string name="ultrasonic_listen_again_cta">Again</string>
+    <string name="ultrasonic_launch_pill">Silent Beam (18–20 kHz)</string>
+
+    <!-- Feature 8: On-Device Neural Digital Twin -->
+    <string name="twin_title">Neural Digital Twin</string>
+    <string name="twin_subtitle">100% on-device AI proxy • Tone, 10s briefings &amp; schedule sync</string>
+    <string name="twin_open_cd">Open On-Device Digital Twin</string>
+    <string name="twin_briefing_cd">10-second Digital Twin group briefing</string>
+    <string name="twin_orb_drag_hint">Drag the 3D glass orb to rotate • Runs offline on-device</string>
+    <string name="twin_tab_avatar">3D Avatar</string>
+    <string name="twin_tab_briefing">10s Briefing</string>
+    <string name="twin_tab_negotiate">Auto-Plan</string>
+    <string name="twin_ask_placeholder">Ask @%1$s\'s 3D Twin anything…</string>
+    <string name="twin_voice_reply_toggle">Speak 3D Avatar replies aloud</string>
+    <string name="twin_speak_cd">Speak reply aloud</string>
+    <string name="twin_generate_briefing_cta">Distill &amp; Speak 10s Briefing</string>
+    <string name="twin_play_briefing_cta">Play %1$ds Spoken Briefing</string>
+    <string name="twin_stop_briefing_cta">Stop Audio Briefing</string>
+    <string name="twin_key_highlights_label">KEY THREAD HIGHLIGHTS</string>
+    <string name="twin_action_items_label">ACTION ITEMS FOR YOU</string>
+    <string name="twin_negotiate_title">Twin-to-Twin Hangout Sync</string>
+    <string name="twin_your_free_windows_label">TAP TO TOGGLE YOUR OPEN WINDOWS</string>
+    <string name="twin_run_negotiate_cta">Negotiate Best Time With Friend\'s Twin</string>
+    <string name="twin_tone_section_title">Learned Tone &amp; Local LLM Engine</string>
+    <string name="twin_import_local_llm_cta">Import MediaPipe Local LLM (.task / .bin)</string>
+    <string name="twin_profile_pill">3D Twin</string>
+
+    <!-- Feature 9: Multi-Phone Swarm Audio & Synced Lightshows -->
+    <string name="swarm_title">Sync Swarm</string>
+    <string name="swarm_subtitle">Spatial surround &amp; synced lightshow • %1$s</string>
+    <string name="swarm_open_cd">Open Multi-Phone Sync Swarm Audio &amp; Lightshow</string>
+    <string name="swarm_fullscreen_cd">Expand full-screen AMOLED lightshow stage</string>
+    <string name="swarm_stage_idle_hint">Host or Join Swarm (3–10 phones) or tap Play to preview solo</string>
+    <string name="swarm_host_cta">Host Swarm</string>
+    <string name="swarm_join_cta">Join Nearby</string>
+    <string name="swarm_channel_label">YOUR SPATIAL SPEAKER CHANNEL</string>
+    <string name="swarm_track_label">SPATIAL BEAT TRACK</string>
+    <string name="swarm_pick_audio_cta">Pick Audio</string>
+    <string name="swarm_led_toggle_title">Camera LED Beat Pulses</string>
+    <string name="swarm_led_toggle_sub">Strobes rear flashlight in millisecond lock with the beat</string>
+    <string name="swarm_led_unavailable">No camera LED flash hardware on this device</string>
+    <string name="swarm_start_sync_cta">Launch Synced Swarm</string>
+    <string name="swarm_stop_sync_cta">Stop Swarm</string>
+    <string name="swarm_waiting_host_play">Clock Locked • Waiting For Host To Play</string>
+
+    <!-- Feature 10: Haptic Pulse & Emotion-Reactive 3D Energy Orbs -->
+    <string name="haptic_orb_title">Haptic Pulse Orb</string>
+    <string name="haptic_orb_subtitle">Send a physical tactile shockwave straight to @%1$s\'s hand</string>
+    <string name="haptic_orb_open_cd">Open Haptic Pulse and 3D Energy Orb</string>
+    <string name="haptic_orb_voice_reactive_cd">Toggle real-time voice pitch reactive orb</string>
+    <string name="haptic_orb_voice_live">Voice Live</string>
+    <string name="haptic_orb_voice_off">Voice Off</string>
+    <string name="haptic_orb_hold_instruction">Press &amp; Hold the 3D Orb to Charge &amp; Send</string>
+    <string name="haptic_orb_presets_label">TACTILE PULSE RHYTHMS</string>
+    <string name="haptic_orb_note_hint">Add a short vibe note (optional)…</string>
+    <string name="haptic_orb_send_cta">Pulse</string>
+    <string name="haptic_orb_tap_to_feel">Tap to feel</string>
+    <string name="haptic_orb_call_title">3D Pulse Energy Orb</string>
+    <string name="haptic_orb_call_hint">Press &amp; hold orb to beam a live haptic shockwave</string>
+    <string name="haptic_orb_call_toggle_cd">Toggle 3D Emotion-Reactive Energy Orb</string>
+    <string name="haptic_orb_close_cd">Close</string>
+
+    <!-- Feature 11: Zero-Static Fluid Physics Interface -->
+    <string name="fluid_physics_sound_on">Fluid Sound Waves: ON</string>
+    <string name="fluid_physics_sound_off">Fluid Sound Waves: OFF</string>
+    <string name="fluid_physics_slosh_pulse_cta">Slosh Liquid Glass</string>
+
+    <!-- Feature 12: Steganographic Hidden Layer Posts (Invisible Ink Inside Pixels) -->
+    <string name="stego_card_title">Hidden Pixel Layer (Stego Ink)</string>
+    <string name="stego_card_subtitle">Encrypt a secret message, voice note, or private photo inside raw pixels (LSB)</string>
+    <string name="stego_passphrase_label">Decryption Passphrase</string>
+    <string name="stego_passphrase_hint">Shared secret key for close friends…</string>
+    <string name="stego_secret_message_label">Secret Message Inside Pixels</string>
+    <string name="stego_secret_message_hint">Only friends who X-Ray with two fingers + this key can read this…</string>
+    <string name="stego_pick_private_photo">Pick Private Photo Layer</string>
+    <string name="stego_change_private_photo">Change Private Photo Layer</string>
+    <string name="stego_record_voice_layer">Record Secret Voice Note</string>
+    <string name="stego_stop_voice_layer">Stop Recording</string>
+    <string name="stego_lossless_badge">LOSSLESS PNG LSB • 2-BIT RGB • AES-256-GCM</string>
+    <string name="stego_xray_pill">X-Ray</string>
+    <string name="stego_xray_title">LIQUID-GLASS X-RAY SCANNER</string>
+    <string name="stego_xray_scanning_pixels">Scanning raw pixel LSB channels…</string>
+    <string name="stego_xray_no_layer_sub">Surface Clear • No encrypted pixel layer</string>
+    <string name="stego_xray_clear_title">Surface Clear</string>
+    <string name="stego_xray_clear_body">No invisible LSB pixel layer was found inside this image. Creators can embed hidden ink when posting a photo.</string>
+    <string name="stego_unlock_prompt">Enter the creator\'s decryption key to reveal the invisible layer inside these pixels.</string>
+    <string name="stego_unlock_cta">Decrypt Pixel Layer</string>
+    <string name="stego_xray_slider_hint">Slide the X-Ray beam to peel back the public photo</string>
+    <string name="stego_private_photo_cd">Decrypted hidden private photo</string>
+    <string name="stego_close_cd">Close X-Ray scanner</string>
+
+    <!-- Auto DM on Comment -->
+    <string name="auto_dm_card_title">Auto DM on Comment</string>
+    <string name="auto_dm_card_subtitle">Automatically message commenters with links or guides</string>
+    <string name="auto_dm_trigger_mode_label">TRIGGER MODE</string>
+    <string name="auto_dm_trigger_keyword">Specific Keyword</string>
+    <string name="auto_dm_trigger_any">Any Comment</string>
+    <string name="auto_dm_keywords_label">Trigger Keywords</string>
+    <string name="auto_dm_keywords_hint">LINK, GUIDE, DROP (comma-separated)</string>
+    <string name="auto_dm_message_label">Auto DM Message</string>
+    <string name="auto_dm_message_hint">Thanks for commenting! Here is what you asked for...</string>
+    <string name="auto_dm_cta_label_field">Action Button Label</string>
+    <string name="auto_dm_cta_label_hint">Open Resource</string>
+    <string name="auto_dm_cta_url_field">Action URL (Optional)</string>
+    <string name="auto_dm_cta_url_hint">https://example.com/resource</string>
+    <string name="auto_dm_require_follower_title">Require Follower</string>
+    <string name="auto_dm_require_follower_sub">Only send the DM if the commenter follows you; otherwise prompt them to follow first</string>
+    <string name="auto_dm_public_reply_title">Public Comment Auto-Reply</string>
+    <string name="auto_dm_public_reply_sub">Automatically post a brief reply under their comment</string>
+    <string name="auto_dm_public_reply_hint">Sent to your DMs!</string>
+    <string name="auto_dm_preview_header">LIVE DM PREVIEW</string>
+    <string name="auto_dm_badge_active">Auto DM</string>
+    <string name="auto_dm_badge_paused">Auto DM Paused</string>
+    <string name="auto_dm_manage_title">Manage Auto DM Rule</string>
+    <string name="auto_dm_pause_cta">Pause Rule</string>
+    <string name="auto_dm_resume_cta">Resume Rule</string>
+    <string name="auto_dm_save_rule_cta">Save Rule</string>
+    <string name="auto_dm_follow_gate_title">Follow @%1$s to receive this Auto DM</string>
+    <string name="auto_dm_follow_gate_body">This creator shares automatic DM drops with followers first. Follow @%1$s to unlock your message right now.</string>
+    <string name="auto_dm_follow_unlock_cta">Follow &amp; Receive DM</string>
+    <string name="auto_dm_sent_banner">Auto DM sent to your inbox from @%1$s</string>
+    <string name="auto_dm_already_sent_banner">You already received this creator\'s Auto DM in your inbox</string>
+    <string name="auto_dm_open_inbox_cta">Open DM</string>
+
+    <!-- Feature 13: Chrono-Vault Time Capsules -->
+    <string name="time_capsule_card_title">Chrono-Vault Time Capsule</string>
+    <string name="time_capsule_card_subtitle">Seal this post behind a blurred countdown until unlock</string>
+    <string name="time_capsule_delay_header">UNLOCK COUNTDOWN</string>
+    <string name="time_capsule_custom_hours_label">Custom lock duration</string>
+    <string name="time_capsule_custom_hours_value">%1$dh</string>
+    <string name="time_capsule_teaser_label">Teaser Note (Optional)</string>
+    <string name="time_capsule_teaser_hint">Leave a hint visible while the vault is sealed…</string>
+    <string name="time_capsule_preview_unlock">Opens %1$s (%2$dh lock)</string>
+    <string name="time_capsule_sealed_header">CHRONO-VAULT SEALED</string>
+    <string name="time_capsule_unlocks_at">Unlocks %1$s</string>
+    <string name="time_capsule_unlock_early_cta">Unlock Early</string>
+    <string name="time_capsule_unlocked_badge">Capsule Unlocked</string>
+    <string name="time_capsule_sealed_caption_placeholder">Content sealed inside Chrono-Vault until unlock.</string>
+    <string name="time_capsule_decrease_hours_cd">Decrease lock hours</string>
+    <string name="time_capsule_increase_hours_cd">Increase lock hours</string>
+
+    <!-- Feature 14: Ambient Light & Twilight Adaptive Shaders -->
+    <string name="ambient_light_title">Ambient Light Shaders</string>
+    <string name="ambient_light_subtitle">Auto-adapt Liquid Glass warmth &amp; specular contrast via light sensor</string>
+    <string name="ambient_light_menu_label">Ambient Shaders: %1$s</string>
+    <string name="ambient_light_sensor_live">SENSOR.TYPE_LIGHT LIVE</string>
+    <string name="ambient_light_sensor_adaptive">CIRCADIAN SHADER ADAPTIVE</string>
+    <string name="ambient_light_mode_header">ATMOSPHERE MODE</string>
+    <string name="ambient_light_preview_slider_label">Preview Lux Sweep</string>
+    <string name="ambient_light_preview_slider_hint">Drag to test Pitch Dark to Bright Sunlight optical glass adaptation</string>
+    <string name="ambient_light_close_cd">Close Ambient Light controls</string>
+
+    <!-- Feature 15: Kinetic Shake-to-Shuffle & Motion Serendipity Discovery -->
+    <string name="shake_serendipity_title">Shake to Shuffle</string>
+    <string name="shake_serendipity_subtitle">Shake your phone to uncover serendipity drops &amp; remix feed order</string>
+    <string name="shake_serendipity_menu_label">Shake to Shuffle: %1$s</string>
+    <string name="shake_serendipity_sensor_live">ACCELEROMETER LIVE</string>
+    <string name="shake_serendipity_sensor_ready">KINETIC MOTION READY</string>
+    <string name="shake_serendipity_vibe_header">SERENDIPITY VIBE</string>
+    <string name="shake_serendipity_spotlight_header">MOTION DROP</string>
+    <string name="shake_serendipity_jump_cta">Jump to Post</string>
+    <string name="shake_serendipity_roll_cta">Roll Again</string>
+    <string name="shake_serendipity_shuffle_feed_cta">Shuffle Entire Feed</string>
+    <string name="shake_serendipity_enable_title">Hardware Shake Trigger</string>
+    <string name="shake_serendipity_enable_sub">Shake wrist on feed to launch Motion Serendipity</string>
+    <string name="shake_serendipity_sensitivity_header">SHAKE SENSITIVITY</string>
+    <string name="shake_serendipity_test_shake_cta">Test Kinetic Pulse</string>
+    <string name="shake_serendipity_banner_active">Kinetic Shuffle Active</string>
+    <string name="shake_serendipity_banner_restore">Restore Order</string>
+    <string name="shake_serendipity_close_cd">Close Shake to Shuffle</string>
+    <string name="shake_serendipity_empty_feed">Refresh your feed to discover serendipity drops.</string>
+
+    <!-- Prototype UI Parity: Navigation, Labs Hub & Quick Action Controls -->
+    <string name="nav_explore">Explore</string>
+    <string name="home_labs_pill">17 Labs</string>
+    <string name="home_labs_pill_cd">Open Monogram 17 Labs</string>
+    <string name="home_offline_mesh_cd">Open Offline Mesh</string>
+    <string name="home_quick_filter_3d">3D Depth</string>
+    <string name="home_quick_filter_shake">Shake</string>
+    <string name="spatial_labs_title">Monogram 17 Labs</string>
+    <string name="spatial_labs_subtitle">Real-time optical, kinetic &amp; peer-to-peer engines</string>
+    <string name="spatial_labs_close_cd">Close Monogram 17 Labs</string>
+    <string name="create_ai_cut_pill">AI Cut</string>
+    <string name="create_mode_mesh">Mesh</string>
+    <string name="profile_3d_twin_pill">3D Twin</string>
+    <string name="dm_quick_orb_pulse">3D Orb Pulse</string>
+    <string name="dm_quick_ghost_shield">Ghost Shield</string>
+    <string name="dm_quick_qr_verify">QR Verify</string>
+    <string name="dm_quick_e2ee_key">E2EE Key</string>
+
+    <!-- Monogram Genesis & Interactive 3D Founder Glass Pass -->
+    <string name="genesis_badge">Monogram Genesis</string>
+    <string name="genesis_headline">Claim your handle</string>
+    <string name="genesis_suggestions_label">TRY</string>
+    <string name="founder_pass_forged_badge">Identity Forged</string>
+    <string name="founder_pass_welcome_prefix">Welcome to Monogram</string>
+    <string name="founder_pass_subtitle">Drag or tilt to catch the bevel reflections on your Founder Glass Pass.</string>
+    <string name="founder_pass_card_title">MONOGRAM • FOUNDER</string>
+    <string name="founder_pass_node_live">SPATIAL NODE LIVE</string>
+    <string name="founder_pass_sig_label">HANDLE SIGNATURE</string>
+    <string name="founder_pass_finish_obsidian">Obsidian</string>
+    <string name="founder_pass_finish_ice">Prism Ice</string>
+    <string name="founder_pass_finish_titanium">Titanium</string>
+    <string name="founder_pass_cap_optical_title">3D Optical</string>
+    <string name="founder_pass_cap_optical_sub">Live Lens</string>
+    <string name="founder_pass_cap_mesh_title">Zero-Net</string>
+    <string name="founder_pass_cap_mesh_sub">Mesh P2P</string>
+    <string name="founder_pass_cap_ghost_title">Ghost Lock</string>
+    <string name="founder_pass_cap_ghost_sub">Zero-Trace</string>
+    <string name="founder_pass_slide_enter">Slide or Tap to Enter</string>
+
+    <!-- Optical Refraction Lens Inspector -->
+    <string name="optical_lens_pill">3D</string>
+    <string name="optical_lens_pill_cd">Inspect with Real-Time 3D Optical Refraction Lens</string>
+    <string name="optical_lens_title">OPTICAL REFRACTION LENS</string>
+    <string name="optical_lens_subtitle">Drag the liquid droplet across pixels to bend light &amp; inspect chromatic dispersion</string>
+    <string name="optical_lens_refraction_label">Refraction</string>
+    <string name="optical_lens_dispersion_label">Dispersion</string>
+    <string name="optical_lens_close_cd">Close Optical Lens</string>
+
+    <!-- Direct Messaging Tab, In-Chat Post Sharing & FCM Push Notifications -->
+    <string name="nav_chat">Chat</string>
+    <string name="dm_share_post_pill">Share Post</string>
+    <string name="dm_share_post_sheet_title">Share a Post in Chat</string>
+    <string name="dm_share_post_search_hint">Filter posts by @username or caption</string>
+    <string name="dm_share_post_empty">No posts available to share right now.</string>
+    <string name="dm_share_post_send_btn">Send</string>
+    <string name="dm_shared_post_tap_open">Tap to open post</string>
+    <string name="notif_channel_messages">Direct Messages</string>
+    <string name="notif_channel_messages_desc">Push notifications for new direct messages and shared posts</string>
+    <string name="fcm_default_title">Monogram</string>
+    <string name="fcm_like_body">%1$s liked your post.</string>
+    <string name="fcm_comment_body">%1$s commented on your post.</string>
+    <string name="fcm_follow_body">%1$s started following you.</string>
+    <string name="fcm_follow_request_body">%1$s requested to follow you.</string>
+    <string name="fcm_dm_body">%1$s sent you a message.</string>
+
+    <!-- Monogram Complete 3D Liquid Glass UI Parity Strings -->
+    <string name="labs_badge_fps">60 FPS</string>
+    <string name="labs_optical_lens_title">Optical Refraction Lens</string>
+    <string name="labs_optical_lens_sub">Drag droplet across pixels for dispersion</string>
+    <string name="labs_binaural_radar_title">3D Spatial Binaural Radar</string>
+    <string name="labs_binaural_radar_sub">Drag peer orb to pan stereo field &amp; gain</string>
+    <string name="labs_live_canvas_title">Live Canvas Studio</string>
+    <string name="labs_live_canvas_sub">Freehand spatial sketchpad &amp; snapshot share</string>
+    <string name="labs_ai_director_title">One-Tap AI Director</string>
+    <string name="labs_ai_director_sub">Beat-sync cuts &amp; trim dead air for Reels</string>
+    <string name="labs_haptic_orb_title">Haptic 3D Energy Orb</string>
+    <string name="labs_haptic_orb_sub">Press &amp; hold to charge tactile pulse waves</string>
+    <string name="labs_lifi_title">Li-Fi Optical Light-Beam</string>
+    <string name="labs_lifi_sub">Manchester OOK optical LED &amp; screen pulse</string>
+    <string name="labs_ram_phantom_title">RAM-Only Phantom Channel</string>
+    <string name="labs_ram_phantom_sub">Volatile in-memory scratchpad • 0 bytes disk</string>
+    <string name="labs_live_ppg_title">Live PPG Pulse Scan</string>
+    <string name="labs_live_ppg_sub">5-second heartbeat proof of humanity</string>
+    <string name="home_quick_filter_lifi">Li-Fi</string>
+    <string name="post_menu_optical_lens">Inspect with Optical Lens</string>
+    <string name="post_menu_xray_stego">Scan Stegano Hidden Layer</string>
+    <string name="explore_inline_search_hint">Search accounts, 3D posts, #tags…</string>
+    <string name="explore_chip_3d_depth">3D Depth</string>
+    <string name="explore_chip_accounts">Accounts</string>
+    <string name="explore_clear_cta">Clear</string>
+    <string name="create_topbar_publish">Publish</string>
+    <string name="create_stage_upload_pill">Upload</string>
+    <string name="create_stage_depth_badge">Depth Ready</string>
+    <string name="create_gyro_depth_title">3D Gyroscope Depth Layer</string>
+    <string name="create_gyro_depth_sub">Live parallax &amp; optical lens support</string>
+    <string name="reels_gaze_off">Gaze: Off</string>
+    <string name="reels_gaze_on">Gaze: On</string>
+    <string name="reels_gaze_hud_status">Face Mesh: Auto-pause ready</string>
+    <string name="reels_gaze_double_blink">Double-Blink</string>
+    <string name="reels_gaze_tilt_next">Tilt Next</string>
+    <string name="profile_bpm_pill">%1$d BPM</string>
+    <string name="profile_share_btn">Share profile</string>
+    <string name="profile_edit_btn">Edit profile</string>
+    <string name="founder_pass_edit_handle">Edit claimed handle</string>
+</resources>
+
+
+

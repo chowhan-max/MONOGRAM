@@ -1,0 +1,716 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Cinematic Liquid Glass Scrolling Bar</title>
+  <!-- Inter Font for crisp Apple-style UI typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #f2f2f4;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+
+    /* Fullscreen WebGL canvas rendering the studio scene, bar, and 3D refractive liquid glass pill */
+    #gl-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+    }
+
+    #gl-canvas:active {
+      cursor: grabbing;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="gl-canvas" aria-label="Cinematic Liquid Glass Scrolling Bar"></canvas>
+
+  <!-- ===================================================================== -->
+  <!-- WEBGL VERTEX SHADER                                                   -->
+  <!-- ===================================================================== -->
+  <script id="vs-source" type="x-shader/x-vertex">
+    attribute vec2 a_pos;
+    void main() {
+      gl_Position = vec4(a_pos, 0.0, 1.0);
+    }
+  </script>
+
+  <!-- ===================================================================== -->
+  <!-- WEBGL FRAGMENT SHADER: 3D CLEAR LIQUID GLASS SCROLLING PILL           -->
+  <!-- ===================================================================== -->
+  <script id="fs-source" type="x-shader/x-fragment">
+    precision highp float;
+
+    uniform vec2 u_res;          // Physical canvas resolution (px)
+    uniform float u_dpr;         // Device pixel ratio
+    uniform sampler2D u_barTex;  // High-DPI 2D canvas texture containing crisp icons & labels
+    uniform vec4 u_barRect;      // (x, y, width, height) of the outer pill bar in CSS px
+    uniform vec4 u_lensRect;     // (centerX, centerY, width, height) of the moving glass pill in CSS px
+    uniform float u_velocity;    // Signed horizontal velocity for subtle liquid inertia tilt
+    uniform float u_magnify;     // 0.0 at rest -> 1.0 while moving/dragging (controls lift & optical magnification)
+
+    // ---------------------------------------------------------------------
+    // SIGNED DISTANCE & DITHER HELPERS
+    // ---------------------------------------------------------------------
+    float sdRoundedBox(vec2 p, vec2 b, float r) {
+      vec2 q = abs(p) - b + r;
+      return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
+    }
+
+    float hash12(vec2 p) {
+      vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+      p3 += dot(p3, p3.yzx + 33.33);
+      return fract((p3.x + p3.y) * p3.z);
+    }
+
+    // ---------------------------------------------------------------------
+    // CLEAN STUDIO BACKDROP
+    // ---------------------------------------------------------------------
+    vec3 sampleBackdrop(vec2 cssPos, vec2 viewport) {
+      vec2 uv = (cssPos - viewport * 0.5) / min(viewport.x, viewport.y);
+      float radial = length(uv * vec2(0.85, 1.0));
+      vec3 base = mix(vec3(0.953, 0.953, 0.956), vec3(0.916, 0.918, 0.924), smoothstep(0.0, 1.25, radial));
+
+      // Subtle architectural diagonal light sheen
+      float diag = uv.x * 0.62 + uv.y * 0.78;
+      float ribWave = sin(diag * 18.0 - 0.8);
+      float rib = smoothstep(-0.35, 0.85, ribWave);
+      float ribFade = smoothstep(1.25, 0.2, radial);
+      base += (rib - 0.5) * 0.012 * ribFade;
+
+      return base;
+    }
+
+    // ---------------------------------------------------------------------
+    // SAMPLE THE COMPLETE SCENE UNDERNEATH THE LIQUID GLASS PILL
+    // ---------------------------------------------------------------------
+    vec3 sampleSceneUnderLens(vec2 cssPos, vec2 viewport) {
+      vec3 bg = sampleBackdrop(cssPos, viewport);
+
+      vec2 barCenter = u_barRect.xy + u_barRect.zw * 0.5;
+      vec2 barHalf   = u_barRect.zw * 0.5;
+      float barR     = barHalf.y;
+
+      // 1. Soft ambient & contact shadow beneath the outer pill bar
+      vec2 shadowP = cssPos - (barCenter + vec2(0.0, 14.0));
+      float dShadow = sdRoundedBox(shadowP, barHalf - vec2(4.0, 2.0), barR);
+      float ambientShadow = exp(-max(dShadow, 0.0) * 0.036) * 0.090;
+      float contactShadow = exp(-max(sdRoundedBox(cssPos - (barCenter + vec2(0.0, 5.0)), barHalf, barR), 0.0) * 0.12) * 0.050;
+      bg *= (1.0 - ambientShadow - contactShadow);
+
+      // 2. Outer pill bar surface (bright frosted clear capsule)
+      float dBar = sdRoundedBox(cssPos - barCenter, barHalf, barR);
+      float barMask = smoothstep(0.9, -0.9, dBar);
+
+      if (barMask > 0.001) {
+        vec2 localBar = (cssPos - barCenter) / barHalf;
+        vec3 barSurface = mix(bg, vec3(0.986, 0.988, 0.992), 0.82);
+
+        // Gentle top-to-bottom studio shading inside the bar
+        barSurface += vec3(0.014) * (1.0 - smoothstep(-1.0, 0.4, localBar.y));
+        barSurface -= vec3(0.012) * smoothstep(0.3, 1.0, localBar.y);
+
+        // Crisp subtle outer rim highlight
+        float rim = smoothstep(2.0, 0.0, abs(dBar));
+        barSurface = mix(barSurface, vec3(1.0), rim * 0.55);
+
+        // Sample crisp 2D icons & labels texture
+        vec2 texUV = (cssPos - u_barRect.xy) / u_barRect.zw;
+        if (texUV.x >= 0.0 && texUV.x <= 1.0 && texUV.y >= 0.0 && texUV.y <= 1.0) {
+          vec4 ui = texture2D(u_barTex, texUV);
+          barSurface = mix(barSurface, ui.rgb, ui.a);
+        }
+
+        bg = mix(bg, barSurface, barMask);
+      }
+
+      return bg;
+    }
+
+    // ---------------------------------------------------------------------
+    // 3D LIQUID GLASS PILL SURFACE (Flat crystal-clear center + steep meniscus rim)
+    // ---------------------------------------------------------------------
+    void evalLensSurface(vec2 rel, vec2 halfSize, out float d2D, out float edgeT, out vec2 inwardDir, out vec3 normal) {
+      float r = halfSize.y;
+      d2D = sdRoundedBox(rel, halfSize, r);
+
+      // Analytical outward gradient of the 2D capsule SDF
+      float eps = 0.55;
+      float gx = sdRoundedBox(rel + vec2(eps, 0.0), halfSize, r) - sdRoundedBox(rel - vec2(eps, 0.0), halfSize, r);
+      float gy = sdRoundedBox(rel + vec2(0.0, eps), halfSize, r) - sdRoundedBox(rel - vec2(0.0, eps), halfSize, r);
+      vec2 outDir = normalize(vec2(gx, gy) + vec2(1e-5));
+      inwardDir = -outDir;
+
+      // Steep meniscus rim zone while keeping the center crystal clear
+      float bevelWidth = min(halfSize.y * 0.54, 24.0);
+      float edgeDist = max(0.0, -d2D);
+      edgeT = clamp(edgeDist / bevelWidth, 0.0, 1.0); // 0 at outer rim, 1 in center
+
+      float rimSlope = pow(1.0 - edgeT, 1.85) * (2.15 + 0.45 * u_magnify);
+
+      // Subtle optical dome + velocity inertia tilt
+      vec2 normP = rel / halfSize;
+      vec2 slopeXY = outDir * rimSlope + normP * (0.04 + 0.06 * u_magnify) - vec2(u_velocity * 0.032, 0.0);
+      normal = normalize(vec3(slopeXY.x, slopeXY.y, 1.0));
+    }
+
+    // ---------------------------------------------------------------------
+    // RENDER ONE FULL-OPTICS SAMPLE AT A CSS PIXEL
+    // ---------------------------------------------------------------------
+    vec3 renderPixel(vec2 cssPos, vec2 viewport) {
+      vec3 baseScene = sampleSceneUnderLens(cssPos, viewport);
+
+      vec2 lensCenter = u_lensRect.xy;
+      vec2 lensHalf   = u_lensRect.zw * 0.5;
+      vec2 rel        = cssPos - lensCenter;
+
+      float dLens, edgeT;
+      vec2 inwardDir;
+      vec3 N;
+      evalLensSurface(rel, lensHalf, dLens, edgeT, inwardDir, N);
+
+      // Soft floating drop shadow beneath the moving liquid glass pill (deepens as it lifts)
+      if (dLens > -1.0) {
+        float liftY = 10.0 + 7.0 * u_magnify;
+        float dSoftShadow = sdRoundedBox(rel - vec2(0.0, liftY), lensHalf - vec2(4.0, 2.0), lensHalf.y);
+        float softShadow  = exp(-max(dSoftShadow, 0.0) * (0.044 - 0.008 * u_magnify)) * (0.075 + 0.045 * u_magnify);
+        float dTightShadow = sdRoundedBox(rel - vec2(0.0, 4.0 + 2.0 * u_magnify), lensHalf - vec2(1.0), lensHalf.y);
+        float tightShadow  = exp(-max(dTightShadow, 0.0) * 0.14) * (0.045 + 0.025 * u_magnify);
+        baseScene *= (1.0 - softShadow - tightShadow);
+      }
+
+      // Antialiased mask for the liquid glass pill
+      float lensMask = smoothstep(0.85, -0.85, dLens);
+      if (lensMask <= 0.001) {
+        return baseScene;
+      }
+
+      // Rim curvature factor: 0 in center, 1 right along the curved meniscus edge
+      float rimCurve = pow(1.0 - edgeT, 2.05);
+
+      // Meniscus wrap-around refraction along the curved edge
+      float refractStrength = (26.0 + 11.0 * u_magnify) * rimCurve;
+      vec2 baseDisplace = inwardDir * refractStrength;
+
+      // Dynamic optical lens magnification: gentle at rest, visibly magnifies as the pill moves!
+      float magFactor = 0.035 + 0.145 * u_magnify;
+      vec2 magOffset = -rel * magFactor * (0.65 + 0.35 * edgeT);
+
+      // Vivid RGB chromatic dispersion right along the curved meniscus rim
+      float dispSpread = 0.14 + 0.06 * u_magnify;
+      vec2 offR = baseDisplace * (1.0 - dispSpread) + magOffset;
+      vec2 offG = baseDisplace * 1.00 + magOffset;
+      vec2 offB = baseDisplace * (1.0 + dispSpread) + magOffset;
+
+      float rCol = sampleSceneUnderLens(cssPos + offR, viewport).r;
+      float gCol = sampleSceneUnderLens(cssPos + offG, viewport).g;
+      float bCol = sampleSceneUnderLens(cssPos + offB, viewport).b;
+      vec3 glassCol = vec3(rCol, gCol, bCol);
+
+      // Glossy studio specular highlights (top-left & bottom-right glass glints)
+      vec3 V  = vec3(0.0, 0.0, 1.0);
+      vec3 L1 = normalize(vec3(-0.30, -0.82, 0.48));
+      vec3 L2 = normalize(vec3(0.32, 0.80, 0.50));
+      vec3 H1 = normalize(L1 + V);
+      vec3 H2 = normalize(L2 + V);
+
+      float specTop = pow(max(dot(N, H1), 0.0), 110.0) * (0.36 + 0.12 * u_magnify);
+      float specBot = pow(max(dot(N, H2), 0.0), 95.0) * (0.24 + 0.08 * u_magnify);
+
+      // Pure borderless liquid glass (defined naturally by refraction & subtle speculars)
+      glassCol += vec3(0.010) * edgeT;
+      glassCol += vec3(1.0) * (specTop + specBot);
+
+      return mix(baseScene, glassCol, lensMask);
+    }
+
+    void main() {
+      vec2 cssViewport = u_res / u_dpr;
+      vec2 cssFrag = vec2(gl_FragCoord.x / u_dpr, (u_res.y - gl_FragCoord.y) / u_dpr);
+
+      // 2x2 Rotated-Grid Supersampling for razor-sharp, alias-free glass edges
+      float px = 0.5 / u_dpr;
+      vec3 col = vec3(0.0);
+      col += renderPixel(cssFrag + vec2(-0.375, -0.125) * px, cssViewport);
+      col += renderPixel(cssFrag + vec2( 0.125, -0.375) * px, cssViewport);
+      col += renderPixel(cssFrag + vec2( 0.375,  0.125) * px, cssViewport);
+      col += renderPixel(cssFrag + vec2(-0.125,  0.375) * px, cssViewport);
+      col *= 0.25;
+
+      // Subtle 8-bit dither to prevent gradient banding
+      col += (hash12(gl_FragCoord.xy) - 0.5) / 255.0;
+
+      gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+    }
+  </script>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION LOGIC: 2D ICON TEXTURE + SPRING PHYSICS + WEBGL LOOP      -->
+  <!-- ===================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      const canvas = document.getElementById('gl-canvas');
+
+      // Navigation items rendered inside the bar
+      const items = [
+        { id: 'home',      label: 'Home',      activeColor: '#ff384c' },
+        { id: 'cinematic', label: 'Cinematic', activeColor: '#e09a00' },
+        { id: 'radio',     label: 'Radio',     activeColor: '#ff384c' },
+        { id: 'library',   label: 'Library',   activeColor: '#ff384c' }
+      ];
+
+      // Offscreen high-DPI 2D canvas for crisp vector icons & labels
+      const uiCanvas = document.createElement('canvas');
+      const uiCtx = uiCanvas.getContext('2d');
+
+      // Animation & interaction state
+      const state = {
+        barX: 0,
+        barY: 0,
+        barW: 420,
+        barH: 88,
+
+        pos: 0.0,          // Current lens slot index [0 .. items.length - 1]
+        target: 0.0,       // Target slot index
+        vel: 0.0,          // Spring velocity
+        magnify: 0.0,      // Smoothed movement/drag magnification factor [0 .. 1]
+
+        // Auto-scrolling choreography state
+        autoMode: true,
+        autoTimer: 0,
+        dwellDuration: 0.75,
+
+        // Pointer drag state (supports mouse & touch)
+        dragging: false,
+        dragOffsetSlot: 0,
+        idleResumeTimer: 0
+      };
+
+      // ---------------------------------------------------------------------
+      // RESPONSIVE BAR LAYOUT
+      // ---------------------------------------------------------------------
+      function updateLayout() {
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        state.barW = Math.max(300, Math.min(vw - 44, 460));
+        state.barH = Math.round(state.barW * 0.215);
+        state.barX = (vw - state.barW) * 0.5;
+        state.barY = (vh - state.barH) * 0.5;
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const texW = Math.round(state.barW * dpr * 2);
+        const texH = Math.round(state.barH * dpr * 2);
+        if (uiCanvas.width !== texW || uiCanvas.height !== texH) {
+          uiCanvas.width = texW;
+          uiCanvas.height = texH;
+        }
+      }
+
+      // ---------------------------------------------------------------------
+      // VECTOR ICON DRAWING HELPERS
+      // ---------------------------------------------------------------------
+      function drawRoundedRectPath(ctx, x, y, w, h, r) {
+        const rr = Math.min(r, w * 0.5, h * 0.5);
+        ctx.beginPath();
+        ctx.moveTo(x + rr, y);
+        ctx.arcTo(x + w, y, x + w, y + h, rr);
+        ctx.arcTo(x + w, y + h, x, y + h, rr);
+        ctx.arcTo(x, y + h, x, y, rr);
+        ctx.arcTo(x, y, x + w, y, rr);
+        ctx.closePath();
+      }
+
+      function drawIcon(ctx, id, cx, cy, size, color) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.fillStyle = color;
+        ctx.strokeStyle = color;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        const s = size * 0.5;
+
+        if (id === 'home') {
+          // Crisp solid Apple-style Home icon
+          ctx.beginPath();
+          ctx.moveTo(0, -s * 0.96);
+          ctx.lineTo(s * 0.95, -s * 0.14);
+          ctx.quadraticCurveTo(s * 1.02, -s * 0.06, s * 0.95, s * 0.02);
+          ctx.lineTo(s * 0.80, s * 0.02);
+          ctx.lineTo(s * 0.80, s * 0.82);
+          ctx.quadraticCurveTo(s * 0.80, s * 0.96, s * 0.64, s * 0.96);
+          ctx.lineTo(-s * 0.64, s * 0.96);
+          ctx.quadraticCurveTo(-s * 0.80, s * 0.96, -s * 0.80, s * 0.82);
+          ctx.lineTo(-s * 0.80, s * 0.02);
+          ctx.lineTo(-s * 0.95, s * 0.02);
+          ctx.quadraticCurveTo(-s * 1.02, -s * 0.06, -s * 0.95, -s * 0.14);
+          ctx.closePath();
+          ctx.fill();
+        } else if (id === 'cinematic') {
+          // Crisp Cinema Clapper / Film Aperture icon
+          drawRoundedRectPath(ctx, -s * 0.88, -s * 0.66, s * 1.76, s * 1.32, s * 0.28);
+          ctx.fill();
+
+          // Cutout film lens circle
+          ctx.globalCompositeOperation = 'destination-out';
+          ctx.beginPath();
+          ctx.arc(0, 0, s * 0.34, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalCompositeOperation = 'source-over';
+
+          // Inner bright dot
+          ctx.beginPath();
+          ctx.arc(0, 0, s * 0.14, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (id === 'radio') {
+          // Broadcast Radio Waves icon
+          ctx.beginPath();
+          ctx.arc(0, 0, s * 0.20, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.lineWidth = s * 0.17;
+          // Inner arcs
+          ctx.beginPath();
+          ctx.arc(0, 0, s * 0.54, -Math.PI * 0.28, Math.PI * 0.28);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(0, 0, s * 0.54, Math.PI * 0.72, Math.PI * 1.28);
+          ctx.stroke();
+
+          // Outer arcs
+          ctx.beginPath();
+          ctx.arc(0, 0, s * 0.90, -Math.PI * 0.32, Math.PI * 0.32);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(0, 0, s * 0.90, Math.PI * 0.68, Math.PI * 1.32);
+          ctx.stroke();
+        } else if (id === 'library') {
+          // Stacked Media Library with music note
+          drawRoundedRectPath(ctx, -s * 0.72, -s * 0.82, s * 1.44, s * 1.64, s * 0.32);
+          ctx.fill();
+
+          // Side stacked card edges
+          ctx.lineWidth = s * 0.13;
+          ctx.beginPath();
+          ctx.moveTo(-s * 0.94, -s * 0.44);
+          ctx.lineTo(-s * 0.94, s * 0.44);
+          ctx.moveTo(s * 0.94, -s * 0.44);
+          ctx.lineTo(s * 0.94, s * 0.44);
+          ctx.stroke();
+
+          // Cutout music note inside
+          ctx.globalCompositeOperation = 'destination-out';
+          ctx.lineWidth = s * 0.15;
+          ctx.beginPath();
+          ctx.moveTo(s * 0.10, s * 0.24);
+          ctx.lineTo(s * 0.10, -s * 0.40);
+          ctx.lineTo(s * 0.36, -s * 0.32);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(-s * 0.08, s * 0.28, s * 0.20, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalCompositeOperation = 'source-over';
+        }
+
+        ctx.restore();
+      }
+
+      // Interpolate hex colors smoothly as the glass pill glides over each icon
+      function lerpHexColor(hexA, hexB, t) {
+        const a = parseInt(hexA.slice(1), 16);
+        const b = parseInt(hexB.slice(1), 16);
+        const r = Math.round(((a >> 16) & 255) + (((b >> 16) & 255) - ((a >> 16) & 255)) * t);
+        const g = Math.round(((a >> 8) & 255) + (((b >> 8) & 255) - ((a >> 8) & 255)) * t);
+        const bl = Math.round((a & 255) + ((b & 255) - (a & 255)) * t);
+        return `rgb(${r},${g},${bl})`;
+      }
+
+      // Render crisp icons & labels onto the offscreen 2D canvas
+      function renderBarTexture(currentPos) {
+        const w = uiCanvas.width;
+        const h = uiCanvas.height;
+        uiCtx.clearRect(0, 0, w, h);
+
+        const padX = w * 0.065;
+        const usableW = w - padX * 2;
+        const slotW = usableW / items.length;
+
+        const iconSize = h * 0.33;
+        const iconY = h * 0.39;
+        const labelY = h * 0.77;
+        const fontSize = Math.round(h * 0.155);
+
+        uiCtx.textAlign = 'center';
+        uiCtx.textBaseline = 'middle';
+        uiCtx.font = `600 ${fontSize}px Inter, -apple-system, BlinkMacSystemFont, sans-serif`;
+
+        for (let i = 0; i < items.length; i++) {
+          const cx = padX + slotW * (i + 0.5);
+          const dist = Math.abs(currentPos - i);
+          const activeT = Math.max(0, 1 - dist * 1.45);
+          const color = lerpHexColor('#3a3a3f', items[i].activeColor, activeT);
+
+          drawIcon(uiCtx, items[i].id, cx, iconY, iconSize, color);
+          uiCtx.fillStyle = color;
+          uiCtx.fillText(items[i].label, cx, labelY);
+        }
+      }
+
+      // ---------------------------------------------------------------------
+      // POINTER / TOUCH INTERACTION (Drag or tap to move & magnify the pill)
+      // ---------------------------------------------------------------------
+      function clientXToSlot(clientX) {
+        const padX = state.barW * 0.065;
+        const usableW = state.barW - padX * 2;
+        const slotW = usableW / items.length;
+        const raw = (clientX - (state.barX + padX)) / slotW - 0.5;
+        return Math.max(0, Math.min(items.length - 1, raw));
+      }
+
+      function onPointerDown(e) {
+        const rect = canvas.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+
+        // Check if pointer is near the bar
+        if (
+          x >= state.barX - 40 && x <= state.barX + state.barW + 40 &&
+          y >= state.barY - 50 && y <= state.barY + state.barH + 50
+        ) {
+          state.dragging = true;
+          state.autoMode = false;
+          state.idleResumeTimer = 2.8;
+          const slot = clientXToSlot(x);
+          state.target = slot;
+          if (canvas.setPointerCapture && e.pointerId !== undefined) {
+            try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+          }
+        }
+      }
+
+      function onPointerMove(e) {
+        if (!state.dragging) return;
+        const rect = canvas.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        state.target = clientXToSlot(x);
+        state.idleResumeTimer = 2.8;
+      }
+
+      function onPointerUp(e) {
+        if (!state.dragging) return;
+        state.dragging = false;
+        // Snap cleanly to the nearest tab when released
+        state.target = Math.round(state.target);
+        state.idleResumeTimer = 2.6;
+        if (canvas.releasePointerCapture && e.pointerId !== undefined) {
+          try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+        }
+      }
+
+      canvas.addEventListener('pointerdown', onPointerDown);
+      canvas.addEventListener('pointermove', onPointerMove);
+      canvas.addEventListener('pointerup', onPointerUp);
+      canvas.addEventListener('pointercancel', onPointerUp);
+
+      // ---------------------------------------------------------------------
+      // WEBGL SETUP & ANIMATION LOOP
+      // ---------------------------------------------------------------------
+      function startWebGL() {
+        let gl = null;
+        try {
+          gl = canvas.getContext('webgl', { antialias: true, alpha: false, powerPreference: 'high-performance' });
+        } catch (err) {
+          gl = null;
+        }
+
+        if (!gl) {
+          console.error('WebGL is not supported in this browser.');
+          return;
+        }
+
+        function compileShader(type, source) {
+          const shader = gl.createShader(type);
+          gl.shaderSource(shader, source);
+          gl.compileShader(shader);
+          if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+            console.error('Shader compile error:', gl.getShaderInfoLog(shader));
+            gl.deleteShader(shader);
+            return null;
+          }
+          return shader;
+        }
+
+        const vs = compileShader(gl.VERTEX_SHADER, document.getElementById('vs-source').textContent);
+        const fs = compileShader(gl.FRAGMENT_SHADER, document.getElementById('fs-source').textContent);
+        if (!vs || !fs) return;
+
+        const program = gl.createProgram();
+        gl.attachShader(program, vs);
+        gl.attachShader(program, fs);
+        gl.linkProgram(program);
+
+        if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+          console.error('Program link error:', gl.getProgramInfoLog(program));
+          return;
+        }
+
+        gl.useProgram(program);
+
+        // Fullscreen quad
+        const quadBuffer = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, quadBuffer);
+        gl.bufferData(
+          gl.ARRAY_BUFFER,
+          new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]),
+          gl.STATIC_DRAW
+        );
+        const aPos = gl.getAttribLocation(program, 'a_pos');
+        gl.enableVertexAttribArray(aPos);
+        gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+
+        // Create WebGL texture for the offscreen 2D bar UI
+        const barTex = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, barTex);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+
+        // Cache uniforms
+        const u = {
+          res: gl.getUniformLocation(program, 'u_res'),
+          dpr: gl.getUniformLocation(program, 'u_dpr'),
+          barTex: gl.getUniformLocation(program, 'u_barTex'),
+          barRect: gl.getUniformLocation(program, 'u_barRect'),
+          lensRect: gl.getUniformLocation(program, 'u_lensRect'),
+          velocity: gl.getUniformLocation(program, 'u_velocity'),
+          magnify: gl.getUniformLocation(program, 'u_magnify')
+        };
+
+        gl.uniform1i(u.barTex, 0);
+
+        let dpr = Math.min(window.devicePixelRatio || 1, 2);
+        function handleResize() {
+          dpr = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = Math.floor(window.innerWidth * dpr);
+          canvas.height = Math.floor(window.innerHeight * dpr);
+          gl.viewport(0, 0, canvas.width, canvas.height);
+          updateLayout();
+        }
+        window.addEventListener('resize', handleResize);
+        handleResize();
+
+        let lastTime = performance.now();
+
+        function animate(now) {
+          const dt = Math.min(0.05, (now - lastTime) * 0.001);
+          lastTime = now;
+
+          // 1. Auto-scroll choreography: smooth full-bar glide from left end to right end and back
+          if (!state.dragging) {
+            if (!state.autoMode) {
+              state.idleResumeTimer -= dt;
+              if (state.idleResumeTimer <= 0) {
+                state.autoMode = true;
+                state.autoTimer = 0;
+              }
+            }
+
+            if (state.autoMode) {
+              if (Math.abs(state.target - state.pos) < 0.04) {
+                state.autoTimer += dt;
+                if (state.autoTimer >= state.dwellDuration) {
+                  state.autoTimer = 0;
+                  state.target = state.target < 0.5 ? items.length - 1 : 0;
+                }
+              }
+            }
+          }
+
+          // 2. Critically-damped spring physics for silky liquid-glass motion
+          const stiffness = state.dragging ? 175.0 : 25.0;
+          const damping   = state.dragging ? 22.0  : 9.0;
+          const force = (state.target - state.pos) * stiffness;
+          state.vel += (force - state.vel * damping) * dt;
+          state.pos += state.vel * dt;
+
+          // 3. Dynamic movement magnification: lifts & magnifies whenever moving or dragging
+          const speed = Math.abs(state.vel);
+          const targetMagnify = state.dragging
+            ? 1.0
+            : Math.min(1.0, speed * 0.65);
+          const magSmooth = targetMagnify > state.magnify ? 14.0 : 7.5;
+          state.magnify += (targetMagnify - state.magnify) * Math.min(1.0, dt * magSmooth);
+
+          // 4. Compute 3D liquid glass pill dimensions (expands & overhangs bar as it moves!)
+          const padX = state.barW * 0.065;
+          const usableW = state.barW - padX * 2;
+          const slotW = usableW / items.length;
+
+          const lensCenterX = state.barX + padX + slotW * (state.pos + 0.5);
+          const lensCenterY = state.barY + state.barH * 0.5;
+
+          const clampedSpeed = Math.min(speed, 5.0);
+          // Rests snugly inside/flush, magnifies up to a plump overhanging droplet while moving
+          const scaleW = 1.0 + state.magnify * 0.16 + clampedSpeed * 0.022;
+          const scaleH = 1.0 + state.magnify * 0.24 - clampedSpeed * 0.008;
+
+          const baseLensW = state.barW * 0.295;
+          const baseLensH = state.barH * 0.96;
+          const lensW = baseLensW * scaleW;
+          const lensH = baseLensH * scaleH;
+
+          // 5. Render crisp icons/labels & upload texture to GPU
+          renderBarTexture(state.pos);
+          gl.activeTexture(gl.TEXTURE0);
+          gl.bindTexture(gl.TEXTURE_2D, barTex);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, uiCanvas);
+
+          // 6. Update uniforms & draw frame
+          gl.uniform2f(u.res, canvas.width, canvas.height);
+          gl.uniform1f(u.dpr, dpr);
+          gl.uniform4f(u.barRect, state.barX, state.barY, state.barW, state.barH);
+          gl.uniform4f(u.lensRect, lensCenterX, lensCenterY, lensW, lensH);
+          gl.uniform1f(u.velocity, Math.max(-5.0, Math.min(5.0, state.vel)));
+          gl.uniform1f(u.magnify, state.magnify);
+
+          gl.drawArrays(gl.TRIANGLES, 0, 6);
+          requestAnimationFrame(animate);
+        }
+
+        requestAnimationFrame(animate);
+      }
+
+      window.addEventListener('load', () => {
+        updateLayout();
+        startWebGL();
+      });
+    })();
+  </script>
+</body>
+</html>
+```
